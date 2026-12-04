@@ -59,6 +59,9 @@
   .acts button { flex: 1; border: 0; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 600; background: var(--btn); color: var(--btntx); }
   .acts button.phu { background: var(--bg2); color: var(--tx); }
   .note { color: var(--hint); font-size: 13px; margin-top: 8px; }
+  .datdl { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .datdl input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--sep); background: var(--bg2); color: var(--tx); font-size: 15px; }
+  .datdl button { border: 0; border-radius: 10px; padding: 11px 14px; font-weight: 600; background: var(--btn); color: var(--btntx); }
   .msg { margin: 30px 16px; text-align: center; }
 </style>
 </head>
@@ -169,7 +172,7 @@ function the(v) {
     el('div', { class: 't' }, (v.loai && /trực/i.test(v.loai) ? '🎛 ' : '') + v.hangMuc),
     el('div', { class: 'm' },
       v.duAn ? el('span', {}, '📁 ' + v.duAn) : null,
-      el('span', { class: 'dl ' + m }, '⏰ ' + (v.deadline || 'chưa có DL')),
+      el('span', { class: 'dl ' + m }, (v.chotDl ? '🔒 ' : '⏰ ') + (v.deadline || 'chưa có DL')),
       el('span', {}, v.trangThai === ST.MOI ? '⬜ chưa nhận' : '👤 ' + v.nguoi),
       v.lichLam ? el('span', {}, '🕐 ' + v.lichLam) : null,
       v.links.length ? el('span', {}, '🔗 ' + v.links.length) : null),
@@ -179,19 +182,29 @@ function the(v) {
 function chiTiet(v) {
   const toi = data.toi, laNguoiNhan = v.nguoi === toi, nut = [];
   if (v.trangThai === ST.MOI) nut.push(['🙋 Nhận việc', 'nhan']);
-  if (v.trangThai === ST.DANG && laNguoiNhan) nut.push(['✅ Xong', 'xong'], ['↩️ Trả việc', 'tra', 'phu']);
+  if (v.trangThai === ST.DANG && laNguoiNhan) nut.push(['✅ Xong', 'xong'], ['🆘 Trả việc', 'tra', 'phu']);
+  const coTheDatDL = v.trangThai === ST.DANG && laNguoiNhan && !v.chotDl;
+  const o = el('input', { type: 'date', min: data.homNay || '', value: v.dl || '' });
+  const datDL = () => {
+    if (!o.value) return tg.showAlert('Chọn ngày trên lịch trước.');
+    const [y, m, d] = o.value.split('-');
+    tg.showConfirm('Bạn có chắc chắn chốt deadline ' + d + '/' + m + '/' + y + '?\n\nSau khi chốt, deadline cố định — chỉ mở lại khi bạn trả việc.',
+      ok => { if (ok) lam('dl', v, { ngay: o.value }); });
+  };
   if (v.trangThai === ST.XONG && laNguoiNhan) nut.push(['↩️ Mở lại', 'mo', 'phu']);
   const dong = (k, val) => val ? [el('div', {}, k), el('div', {}, val)] : [];
   $('panel').replaceChildren(
     el('h3', {}, v.hangMuc), v.duAn ? el('div', { class: 'note' }, '📁 ' + v.duAn) : null,
     el('div', { class: 'kv' },
       dong('Trạng thái', v.trangThai), dong('Người nhận', v.nguoi), dong('Loại', v.loai), dong('Lịch làm', v.lichLam),
-      dong('Deadline', v.deadline || 'chưa có'), dong('⚠️ Thiếu người', v.canhBao),
+      dong('Deadline', (v.deadline || 'chưa có') + (v.chotDl ? '  🔒 đã chốt' : '')), dong('Chốt bởi', v.chotDl), dong('⚠️ Thiếu người', v.canhBao),
       dong('Bắt đầu', v.batDau), dong('Ngày nhận', v.ngayNhan), dong('Ngày xong', v.ngayXong),
       v.links.length ? [el('div', {}, 'Kết quả'), el('div', {}, v.links.map((u, i) =>
         el('div', {}, el('a', { href: '#', on: e => { e.preventDefault(); tg.openLink(u); } }, 'Link ' + (i + 1)))))] : [],
       dong('Căn cứ', v.canCu)),
-    nut.length ? el('div', { class: 'acts' }, nut.map(([t, a, c]) => el('button', { class: c || '', on: () => lam(a, v) }, t))) : null,
+    coTheDatDL ? el('div', { class: 'datdl' }, o, el('button', { on: datDL }, '📅 Chốt deadline')) : null,
+    nut.length ? el('div', { class: 'acts' }, nut.map(([t, a, c]) => el('button', { class: c || '', on: () => a !== 'tra' ? lam(a, v) :
+      tg.showConfirm('Trả việc này? Bot sẽ báo cả team là bạn không hoàn thành được và cần người hỗ trợ.', ok => { if (ok) lam(a, v); }) }, t))) : null,
     v.trangThai !== ST.MOI && !laNguoiNhan ? el('div', { class: 'note' }, 'Chỉ ' + (v.nguoi || 'người nhận') + ' đổi được trạng thái việc này.') : null,
     el('div', { class: 'acts' }, el('button', { class: 'phu', on: dong_ }, 'Đóng')));
   $('sheet').classList.add('on');
@@ -199,12 +212,12 @@ function chiTiet(v) {
 }
 function dong_() { $('sheet').classList.remove('on'); tg.BackButton.hide(); }
 
-async function lam(action, v) {
+async function lam(action, v, extra) {
   const panel = $('panel'); panel.style.opacity = .5;
   try {
-    const r = await api(action, { id: v.id });
+    const r = await api(action, Object.assign({ id: v.id }, extra || {}));
     tg.HapticFeedback.notificationOccurred(r.ok ? 'success' : 'error');
-    if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
+    if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.'); else if (action === 'dl' || action === 'tra') tg.showAlert(r.msg);
     nhan(r); dong_();
   } catch (e) { tg.showAlert('Không kết nối được máy chủ, thử lại.'); }
   panel.style.opacity = 1;
