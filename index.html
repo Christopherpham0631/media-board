@@ -31,11 +31,20 @@
   .board { display: grid; gap: 10px; }
   @media (min-width: 720px) { .board.kanban { grid-template-columns: repeat(3, 1fr); align-items: start; } }
   .col h2, .grp { font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: var(--hint); margin: 6px 4px 6px; }
-  .card { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border-left: 4px solid transparent; }
-  .card.qua { border-left-color: var(--red); } .card.sap { border-left-color: var(--amber); } .card.xong { opacity: .7; border-left-color: var(--green); }
+  .card { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border-left: 5px solid var(--sep); }
+  .card.qua { background: rgba(229,72,77,.15); border-left-color: var(--red); }
+  .card.sap { background: rgba(245,166,35,.18); border-left-color: var(--amber); }
+  .card.xa  { background: rgba(48,164,108,.15); border-left-color: var(--green); }
+  .card.xong { opacity: .6; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--hint); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .grp.qua { color: var(--red); } .grp.sap { color: var(--amber); } .grp.xa { color: var(--green); }
   .t { font-weight: 600; }
   .m { color: var(--hint); font-size: 13px; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
-  .dl.qua { color: var(--red); font-weight: 600; } .dl.sap { color: var(--amber); font-weight: 600; }
+  .dl { border-radius: 8px; padding: 0 6px; }
+  .dl.qua { background: var(--red); color: #fff; font-weight: 600; }
+  .dl.sap { background: var(--amber); color: #222; font-weight: 600; }
+  .dl.xa  { background: var(--green); color: #fff; font-weight: 600; }
   .empty { text-align: center; color: var(--hint); padding: 30px 10px; }
   .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: flex-end; z-index: 10; }
   .sheet.on { display: flex; }
@@ -60,6 +69,7 @@
     <select id="duan"><option value="">Mọi dự án</option></select>
     <select id="nguoi"><option value="">Mọi người</option></select>
   </div>
+  <div class="legend"><span><i style="background:var(--red)"></i>Trễ deadline</span><span><i style="background:var(--amber)"></i>Trong 7 ngày tới</span><span><i style="background:var(--green)"></i>Còn hơn 1 tuần</span><span><i style="background:var(--sep)"></i>Chưa có deadline</span></div>
 </header>
 <main id="main"><div class="msg">Đang tải…</div></main>
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
@@ -84,7 +94,8 @@ function el(tag, attrs, ...kids) {
 }
 const ngay = iso => iso ? new Date(iso + 'T00:00:00') : null;
 const soNgay = v => v.dl && data.homNay ? Math.round((ngay(v.dl) - ngay(data.homNay)) / 86400000) : null;
-const muc = v => { const d = soNgay(v); return v.trangThai === ST.XONG ? 'xong' : d === null ? '' : d < 0 ? 'qua' : d <= 2 ? 'sap' : ''; };
+// Màu: đỏ = trễ deadline, vàng = trong 7 ngày tới, xanh = còn hơn 1 tuần, không màu = chưa có deadline
+const muc = v => { const d = soNgay(v); return v.trangThai === ST.XONG ? 'xong' : d === null ? '' : d < 0 ? 'qua' : d <= 7 ? 'sap' : 'xa'; };
 
 async function api(action, extra) {
   const res = await fetch(API_URL + '?api=1', { method: 'POST', body: JSON.stringify(Object.assign({ initData: tg ? tg.initData : '', action }, extra || {})) });
@@ -142,12 +153,12 @@ function veLich(ds) {
   const thu = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   mo.forEach(v => {
     const d = soNgay(v);
-    const k = d === null ? 'Chưa có deadline' : d < 0 ? '🔴 Quá hạn' : (d === 0 ? 'Hôm nay · ' : d === 1 ? 'Ngày mai · ' : '') + thu[ngay(v.dl).getDay()] + ', ' + v.deadline;
+    const k = d === null ? 'Chưa có deadline' : d < 0 ? '🔴 Trễ deadline' : (d === 0 ? 'Hôm nay · ' : d === 1 ? 'Ngày mai · ' : '') + thu[ngay(v.dl).getDay()] + ', ' + v.deadline;
     if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push(v);
   });
   if (!mo.length) return el('div', { class: 'empty' }, '🎉 Không còn việc nào chưa xong');
   const keys = [...nhom.keys()].sort((a, b) => (a[0] === '🔴' ? -1 : b[0] === '🔴' ? 1 : a === 'Chưa có deadline' ? 1 : b === 'Chưa có deadline' ? -1 : 0));
-  return el('div', {}, keys.map(k => [el('div', { class: 'grp' }, k), nhom.get(k).map(the)]));
+  return el('div', {}, keys.map(k => [el('div', { class: 'grp ' + muc(nhom.get(k)[0]) }, k), nhom.get(k).map(the)]));
 }
 
 function the(v) {
