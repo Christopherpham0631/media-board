@@ -120,7 +120,7 @@ function nhan(r) {
   $('toi').textContent = r.toi ? 'Bạn: ' + r.toi : '';
   const da = [...new Set(r.viec.map(v => v.duAn).filter(Boolean))].sort();
   dienSelect($('duan'), 'Mọi dự án', da);
-  dienSelect($('nguoi'), 'Mọi người', r.thanhVien || []);
+  dienSelect($('nguoi'), 'Mọi người', (r.thanhVien || []).concat(r.hoTro || []));
   ve();
 }
 
@@ -187,7 +187,8 @@ function chiTiet(v) {
   const coTheDatDL = v.trangThai === ST.DANG && laNguoiNhan && !v.chotDl;
   const giao = data.quanLy && v.trangThai !== ST.XONG;          // chỉ quản lý (Đức) thấy
   const chon = el('select', {}, [el('option', { value: '' }, '— Không ai (mở cho team nhận) —')]
-    .concat((data.thanhVien || []).map(n => el('option', { value: n }, n))));
+    .concat((data.thanhVien || []).map(n => el('option', { value: n }, n)))
+    .concat(v.loai && /^trực/i.test(v.loai) ? (data.hoTro || []).map(n => el('option', { value: n }, n + ' (hỗ trợ)')) : []));
   chon.value = v.nguoi || '';
   const doiNguoi = () => {
     if ((chon.value || '') === (v.nguoi || '')) return tg.showAlert('Chọn người khác với người đang nhận.');
