@@ -42,6 +42,16 @@
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
   .grp.qua { color: var(--red); } .grp.sap { color: var(--amber); } .grp.xa { color: var(--green); }
   .t { font-weight: 600; }
+  .khi { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 3px 9px; border-radius: 8px;
+         margin-bottom: 6px; background: rgba(42,171,238,.15); color: var(--link); }
+  .khi.gap  { background: var(--red); color: #fff; }
+  .khi.sap  { background: var(--amber); color: #222; }
+  .khi.qua  { background: var(--sep); color: var(--hint); font-weight: 600; }
+  .khi.ngay { background: var(--bg2); color: var(--tx); font-weight: 600; }
+  .khi small { font-weight: 600; opacity: .85; }
+  .ag { display: grid; grid-template-columns: 62px 1fr; gap: 0 10px; }
+  .ag .gio { text-align: right; font-weight: 700; font-size: 15px; padding-top: 11px; }
+  .ag .gio small { display: block; color: var(--hint); font-weight: 400; font-size: 12px; }
   .m { color: var(--hint); font-size: 13px; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
   .dl { border-radius: 8px; padding: 0 6px; }
   .dl.qua { background: var(--red); color: #fff; font-weight: 600; }
@@ -87,9 +97,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyU2QfaK-QPZjvZnGkjgvLI
 const tg = window.Telegram && Telegram.WebApp;
 const ST = { MOI: 'Chưa nhận', DANG: 'Đang làm', XONG: 'Xong' };
 const VIEWS = [
-  { k: 'bang', t: 'Bảng' }, { k: 'lich', t: 'Theo deadline' }, { k: 'toi', t: 'Của tôi' }
+  { k: 'gio', t: '🕐 Lịch làm' }, { k: 'bang', t: 'Bảng' }, { k: 'lich', t: 'Theo deadline' }, { k: 'toi', t: 'Của tôi' }
 ];
-let data = { viec: [], toi: '', homNay: '' }, view = 'bang', tab = ST.MOI;
+let data = { viec: [], toi: '', homNay: '' }, view = 'gio', tab = ST.MOI;
 
 const $ = id => document.getElementById(id);
 function el(tag, attrs, ...kids) {
@@ -141,6 +151,8 @@ function ve() {
   $('views').replaceChildren(...VIEWS.map(x => el('button', { class: 'chip' + (view === x.k ? ' on' : ''), on: () => { view = x.k; ve(); } }, x.t)));
   const ds = loc(), main = $('main');
   if (view === 'lich') return main.replaceChildren(veLich(ds));
+  if (view === 'gio') return main.replaceChildren(veGio(ds));
+  if (view === 'toi') return main.replaceChildren(veToi(ds));
   const cot = [ST.MOI, ST.DANG, ST.XONG];
   const dem = Object.fromEntries(cot.map(c => [c, ds.filter(v => v.trangThai === c).length]));
   const wide = window.innerWidth >= 720;
@@ -152,6 +164,50 @@ function ve() {
       list.length ? list.map(the) : el('div', { class: 'empty' }, 'Không có việc'));
   };
   main.replaceChildren(wide ? el('div', { class: 'board kanban' }, cot.map(veCot)) : el('div', {}, tabs, veCot(tab)));
+}
+
+const THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const hhmm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const ddmm = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+const dau = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const moc = v => v.lichS || (v.lichNgay ? ngay(v.lichNgay).getTime() : null);
+function tenNgay(ms) {
+  const d = new Date(ms), n = Math.round((dau(d) - dau(new Date())) / 86400000);
+  return (n === 0 ? 'Hôm nay · ' : n === 1 ? 'Ngày mai · ' : n === -1 ? 'Hôm qua · ' : '') + THU[d.getDay()] + ' ' + ddmm(d);
+}
+/** Nhãn "khi nào làm" nổi bật trên thẻ: đỏ ≤ 3 giờ / đang diễn ra, vàng ≤ 24 giờ, xám đã qua. */
+function khi(v) {
+  if (!v.lichS && !v.lichNgay) return null;
+  const now = Date.now();
+  if (!v.lichS) return el('div', { class: 'khi ngay' }, '📅 ' + tenNgay(moc(v)) + ' ', el('small', {}, '· chưa có giờ'));
+  const con = v.lichS - now, dang = con <= 0 && v.lichE > now, qua = v.lichE <= now;
+  const cls = qua ? 'qua' : dang || con <= 3 * 3600000 ? 'gap' : con <= 86400000 ? 'sap' : '';
+  const sau = qua ? 'đã qua' : dang ? 'đang diễn ra' : con < 3600000 ? 'còn ' + Math.max(1, Math.round(con / 60000)) + ' phút'
+    : con < 86400000 ? 'còn ' + Math.round(con / 3600000) + ' giờ' : 'còn ' + Math.round((dau(new Date(v.lichS)) - dau(new Date())) / 86400000) + ' ngày';
+  return el('div', { class: 'khi ' + cls }, '🕐 ' + tenNgay(v.lichS) + ' · ' + hhmm(v.lichS) + '–' + hhmm(v.lichE) + ' ', el('small', {}, '· ' + sau));
+}
+/** Lịch làm: việc có ngày/giờ làm, chia theo ngày, sắp theo giờ — kiểu lịch. */
+function veGio(ds) {
+  const t0 = dau(new Date()) - 86400000;            // từ hôm qua
+  const co = ds.filter(v => v.trangThai !== ST.XONG && moc(v) !== null && moc(v) >= t0).sort((a, b) => moc(a) - moc(b));
+  const khong = ds.filter(v => v.trangThai !== ST.XONG && moc(v) === null).length;
+  if (!co.length) return el('div', { class: 'empty' }, 'Chưa có việc nào có lịch làm.' + (khong ? ' ' + khong + ' việc chưa có giờ — xem tab Bảng.' : ''));
+  const nhom = new Map();
+  co.forEach(v => { const k = dau(new Date(moc(v))); if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push(v); });
+  return el('div', {}, [...nhom.keys()].map(k => [
+    el('div', { class: 'grp' + (k === dau(new Date()) ? ' qua' : '') }, tenNgay(k) + ' · ' + nhom.get(k).length + ' việc'),
+    el('div', { class: 'ag' }, nhom.get(k).map(v => [
+      el('div', { class: 'gio' }, v.lichS ? hhmm(v.lichS) : '—', v.lichS ? el('small', {}, hhmm(v.lichE)) : el('small', {}, 'cả ngày?')),
+      the(v)]))]),
+    khong ? el('div', { class: 'note', style: 'text-align:center;margin-top:12px' }, khong + ' việc chưa có giờ làm (hậu kỳ…) — xem tab Bảng hoặc Theo deadline.') : null);
+}
+/** Của tôi: việc đang làm của mình, việc có giờ làm lên trước. */
+function veToi(ds) {
+  const mo = ds.filter(v => v.trangThai !== ST.XONG).sort((a, b) => (moc(a) ?? 9e15) - (moc(b) ?? 9e15) || theoDL(a, b));
+  const xong = ds.filter(v => v.trangThai === ST.XONG);
+  if (!mo.length && !xong.length) return el('div', { class: 'empty' }, 'Bạn chưa nhận việc nào.');
+  return el('div', {}, el('div', { class: 'grp' }, 'Đang làm · ' + mo.length), mo.map(the),
+    xong.length ? [el('div', { class: 'grp' }, 'Đã xong · ' + xong.length), xong.map(the)] : null);
 }
 
 function veLich(ds) {
@@ -170,12 +226,13 @@ function veLich(ds) {
 function the(v) {
   const m = muc(v);
   return el('div', { class: 'card ' + m + (v.canhBao ? ' canh' : ''), on: () => chiTiet(v) },
+    khi(v),
     el('div', { class: 't' }, (v.loai && /trực/i.test(v.loai) ? '🎛 ' : '') + v.hangMuc),
     el('div', { class: 'm' },
       v.duAn ? el('span', {}, '📁 ' + v.duAn) : null,
       el('span', { class: 'dl ' + m }, (v.chotDl ? '🔒 ' : '⏰ ') + (v.deadline || 'chưa có DL')),
       el('span', {}, v.trangThai === ST.MOI ? '⬜ chưa nhận' : '👤 ' + v.nguoi),
-      v.lichLam ? el('span', {}, '🕐 ' + v.lichLam) : null,
+      !v.lichS && !v.lichNgay && v.batDau ? el('span', {}, '🗓 giao ' + v.batDau) : null,
       v.links.length ? el('span', {}, '🔗 ' + v.links.length) : null),
     v.canhBao ? el('div', { class: 'warn' }, '⚠️ ' + v.canhBao) : null);
 }
@@ -206,6 +263,7 @@ function chiTiet(v) {
   const dong = (k, val) => val ? [el('div', {}, k), el('div', {}, val)] : [];
   $('panel').replaceChildren(
     el('h3', {}, v.hangMuc), v.duAn ? el('div', { class: 'note' }, '📁 ' + v.duAn) : null,
+    el('div', { style: 'margin-top:8px' }, khi(v) || el('div', { class: 'khi ngay' }, '🕐 Chưa có giờ làm')),
     el('div', { class: 'kv' },
       dong('Trạng thái', v.trangThai), dong('Người nhận', v.nguoi), dong('Loại', v.loai), dong('Lịch làm', v.lichLam),
       dong('Deadline', (v.deadline || 'chưa có') + (v.chotDl ? '  🔒 đã chốt' : '')), dong('Chốt bởi', v.chotDl), dong('⚠️ Thiếu người', v.canhBao),
