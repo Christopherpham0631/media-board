@@ -36,6 +36,8 @@
   .card.sap { background: rgba(245,166,35,.18); border-left-color: var(--amber); }
   .card.xa  { background: rgba(48,164,108,.15); border-left-color: var(--green); }
   .card.xong { opacity: .6; }
+  .card.canh { outline: 2px dashed var(--red); outline-offset: -2px; }
+  .warn { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 4px; }
   .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--hint); margin-top: 8px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
   .grp.qua { color: var(--red); } .grp.sap { color: var(--amber); } .grp.xa { color: var(--green); }
@@ -163,13 +165,15 @@ function veLich(ds) {
 
 function the(v) {
   const m = muc(v);
-  return el('div', { class: 'card ' + m, on: () => chiTiet(v) },
-    el('div', { class: 't' }, v.hangMuc),
+  return el('div', { class: 'card ' + m + (v.canhBao ? ' canh' : ''), on: () => chiTiet(v) },
+    el('div', { class: 't' }, (v.loai && /trực/i.test(v.loai) ? '🎛 ' : '') + v.hangMuc),
     el('div', { class: 'm' },
       v.duAn ? el('span', {}, '📁 ' + v.duAn) : null,
       el('span', { class: 'dl ' + m }, '⏰ ' + (v.deadline || 'chưa có DL')),
       el('span', {}, v.trangThai === ST.MOI ? '⬜ chưa nhận' : '👤 ' + v.nguoi),
-      v.links.length ? el('span', {}, '🔗 ' + v.links.length) : null));
+      v.lichLam ? el('span', {}, '🕐 ' + v.lichLam) : null,
+      v.links.length ? el('span', {}, '🔗 ' + v.links.length) : null),
+    v.canhBao ? el('div', { class: 'warn' }, '⚠️ ' + v.canhBao) : null);
 }
 
 function chiTiet(v) {
@@ -181,7 +185,8 @@ function chiTiet(v) {
   $('panel').replaceChildren(
     el('h3', {}, v.hangMuc), v.duAn ? el('div', { class: 'note' }, '📁 ' + v.duAn) : null,
     el('div', { class: 'kv' },
-      dong('Trạng thái', v.trangThai), dong('Người nhận', v.nguoi), dong('Deadline', v.deadline || 'chưa có'),
+      dong('Trạng thái', v.trangThai), dong('Người nhận', v.nguoi), dong('Loại', v.loai), dong('Lịch làm', v.lichLam),
+      dong('Deadline', v.deadline || 'chưa có'), dong('⚠️ Thiếu người', v.canhBao),
       dong('Bắt đầu', v.batDau), dong('Ngày nhận', v.ngayNhan), dong('Ngày xong', v.ngayXong),
       v.links.length ? [el('div', {}, 'Kết quả'), el('div', {}, v.links.map((u, i) =>
         el('div', {}, el('a', { href: '#', on: e => { e.preventDefault(); tg.openLink(u); } }, 'Link ' + (i + 1)))))] : [],
