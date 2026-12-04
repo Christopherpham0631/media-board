@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="toi">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Việc Media</title>
 <link rel="preload" href="fonts/bc700-la.woff2" as="font" type="font/woff2" crossorigin>
@@ -205,12 +206,158 @@
   .phu.do { color: var(--tally); }
   .ghi { margin-top: 14px; color: var(--hint); font-size: 14px; text-align: center; }
 
+
+  /* ══ Màu & thẻ (bản trẻ): mỗi việc là 1 thẻ riêng, màu theo loại việc (--m), nút chính có icon ══ */
+  :root { --m: #64748b; --g1: #6d5dfc; --g2: #ff4fa3; --grad: linear-gradient(135deg, var(--g1), var(--g2)); --xanh-la: linear-gradient(135deg, #22c55e, #14b8a6); }
+  svg.ic { flex: none; display: block; }
+  .chuyen { background: var(--o); border-radius: 14px; padding: 3px; gap: 2px; }
+  .chuyen button { height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; color: var(--hint); }
+  .chuyen button.on { background: var(--grad); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--g1) 35%, transparent); }
+  html.toi .chuyen button.on { background: var(--grad); }
+  .nut-loc { color: var(--g1); font-weight: 600; }
+  html.toi .nut-loc { color: #a99dff; }
+
+  .the { background: color-mix(in srgb, var(--m) 9%, var(--bg)); border-radius: 18px; box-shadow: inset 4px 0 0 var(--m); }
+  html.toi .the { background: color-mix(in srgb, var(--m) 17%, var(--bg2)); }
+  .han + .han::before, .viec + .viec::before, .dongb + .dongb::before { display: none; }
+  .han.the, .viec.the, .dongb.the { margin: 8px 12px 0; }
+  .han.the { padding: 12px 14px 13px 16px; }
+  .viec.the, .dongb.the { padding: 12px 14px 12px 16px; }
+  .dt { display: flex; align-items: center; gap: 7px; min-width: 0; margin-bottom: 5px; }
+  .dt .da1 { color: var(--hint); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lo { display: inline-flex; align-items: center; gap: 4px; height: 23px; padding: 0 9px 0 7px; border-radius: 12px; background: var(--m); color: #fff;
+    font-size: 12px; font-weight: 700; letter-spacing: 0; white-space: nowrap; flex: none; }
+
+  /* Lịch làm: thẻ nằm cạnh ray, chấm ray mang màu loại việc */
+  .noi.the { padding: 10px 12px 12px 15px; margin: 5px 0 9px 4px; }
+  .ray i { border-color: var(--m); }
+  .ray i.co { background: var(--m); border-color: var(--m); }
+  .dong.qua .noi.the { background: var(--o); box-shadow: inset 4px 0 0 var(--ray); }
+  .dong.qua .lo { background: var(--hint); }
+  .ngay h2 { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Theo hạn */
+  .oh { background: var(--bg); box-shadow: 0 1px 0 var(--vien), 0 0 0 1px var(--vien); }
+  html.toi .oh { background: var(--o); box-shadow: none; }
+  .oh b { color: var(--m); }
+  .oh.do { background: var(--tally); box-shadow: none; }
+  .oh.do b, .oh.do span { color: #fff; }
+
+  /* Của tôi */
+  .tiep { background: linear-gradient(135deg, var(--m), color-mix(in srgb, var(--m) 40%, var(--g2))); color: #fff;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--m) 35%, transparent); }
+  html.toi .tiep { background: linear-gradient(135deg, var(--m), color-mix(in srgb, var(--m) 40%, var(--g2))); }
+  .tiep .nho, .tiep .khi span, .tiep .da { color: rgba(255,255,255,.82); }
+  .tiep .lo { background: rgba(255,255,255,.24); }
+  .tiep .con { background: rgba(255,255,255,.22); color: #fff; }
+  .nut-xong { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 14px 0 11px; border-radius: 18px; background: var(--xanh-la); color: #fff;
+    box-shadow: 0 4px 10px rgba(20,184,166,.3); }
+  html.toi .nut-xong { color: #fff; }
+  .viec.xong.the { --m: var(--hint); }
+
+  /* Nhận nhanh: nút gradient có dấu cộng */
+  .nhan-nhanh { gap: 4px; border: 0; padding: 0 13px 0 9px; background: var(--grad); color: #fff; box-shadow: 0 4px 10px color-mix(in srgb, var(--g2) 30%, transparent); }
+
+  /* Bảng */
+  .dem-tt button { --c: var(--hint); background: color-mix(in srgb, var(--c) 11%, var(--bg)); }
+  html.toi .dem-tt button { background: color-mix(in srgb, var(--c) 18%, var(--bg2)); }
+  .dem-tt button:nth-child(1) { --c: #ff4fa3; } .dem-tt button:nth-child(2) { --c: #ff9f0a; } .dem-tt button:nth-child(3) { --c: #22c55e; }
+  .dem-tt b { color: var(--c); }
+  .dem-tt button.on { background: var(--c); box-shadow: 0 6px 14px color-mix(in srgb, var(--c) 35%, transparent); }
+  html.toi .dem-tt button.on { background: var(--c); }
+  .dem-tt button.on b, .dem-tt button.on span { color: #fff; }
+  .du-an h4 { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; }
+  .du-an h4::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--grad); flex: none; }
+  .tt-c { border-color: #ff4fa3; }
+
+  /* Chi tiết */
+  .panel .loai { margin-bottom: 4px; }
+  .chinh { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--grad); color: #fff;
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--g1) 32%, transparent); }
+  .chinh.la { background: var(--xanh-la); box-shadow: 0 8px 18px rgba(20,184,166,.3); }
+  .phu { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--g1); }
+  html.toi .phu { color: #a99dff; }
+  .phu.do { color: var(--tally); }
+  .dat button { display: inline-flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--g1) 14%, transparent); color: var(--g1); }
+  html.toi .dat button { color: #a99dff; }
+  .tt > div.hda { align-items: center; }
+  .tt .hda dd { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .nut-doi { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 14px; flex: none;
+    background: color-mix(in srgb, var(--g1) 14%, transparent); color: var(--g1); font-size: 13.5px; font-weight: 600; }
+  html.toi .nut-doi { color: #a99dff; }
+  .doi-da { margin-top: 10px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--g1) 8%, transparent); }
+  .doi-da[hidden], .doi-da .dat[hidden] { display: none; }
+  .doi-da .dat:first-child { margin-top: 0; }
+  .doi-da .dat input, .doi-da .dat select { background: var(--bg); }
+  .doi-da .chinh { height: 44px; margin-top: 10px; font-size: 16px; }
+
+  /* ══ Bảng màu Coloro, chỉ giao diện tối ══
+     Luminous Blue 125-28-38 #13427c · Energy Orange 018-57-34 #be7764 · Pop Pink 151-73-22 #d3a7c2
+     Meadowland Green 050-61-19 #929674 · Clay 014-60-13 #a98a85 (đổi từ CIELCh; bản "-hi" sáng hơn để đọc rõ trên nền tối) */
+  html.toi {
+    --c-blue: #13427c; --c-blue-hi: #7b97dc; --c-orange: #be7764; --c-orange-hi: #d9917d; --c-pink: #d3a7c2;
+    --c-green: #929674; --c-green-hi: #b0b48e; --c-clay: #a98a85;
+    --bg: #0d1322; --bg2: #161e31; --sheet: #161e31; --tx: #f5eff2; --hint: #9aa2b4;
+    --link: var(--c-blue-hi); --btn: var(--c-blue-hi); --btntx: #0d1322;
+    --ray: rgba(154,162,180,.3); --vien: rgba(154,162,180,.2); --o: rgba(154,162,180,.12);
+    --tally: #ff6b5e; --vang: var(--c-orange-hi); --xong: var(--c-green-hi);
+    --nong: linear-gradient(135deg, var(--c-orange), var(--c-pink)); --xanh-la: linear-gradient(135deg, var(--c-green), var(--c-green-hi));
+    --toi-chu: #12141c; color-scheme: dark;
+  }
+  html.toi .chuyen button.on { background: var(--c-blue); color: #fff; box-shadow: 0 4px 16px rgba(19,66,124,.7), inset 0 0 0 1px rgba(123,151,220,.45); }
+  html.toi .nut-loc { color: var(--c-pink); }
+  html.toi .nhan-nhanh { background: var(--c-pink); color: var(--toi-chu); box-shadow: 0 4px 14px rgba(211,167,194,.25); }
+  html.toi .nut-xong { background: var(--c-green-hi); color: var(--toi-chu); box-shadow: none; }
+  html.toi .chinh { background: var(--nong); color: var(--toi-chu); box-shadow: 0 8px 22px rgba(190,119,100,.32); }
+  html.toi .chinh.la { background: var(--xanh-la); box-shadow: 0 8px 22px rgba(146,150,116,.3); }
+  html.toi .phu { color: var(--c-blue-hi); }
+  html.toi .phu.do { color: var(--tally); }
+  html.toi .dat button, html.toi .nut-doi { background: rgba(123,151,220,.16); color: var(--c-blue-hi); }
+  html.toi .doi-da { background: rgba(123,151,220,.08); }
+  html.toi .doi-da .dat input, html.toi .doi-da .dat select { background: var(--bg); }
+  html.toi .ngay h2 { background: linear-gradient(90deg, var(--c-pink), var(--c-orange-hi)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  html.toi .du-an h4::before { background: var(--nong); }
+  html.toi .dem-tt button:nth-child(1) { --c: var(--c-pink); } html.toi .dem-tt button:nth-child(2) { --c: var(--c-orange-hi); } html.toi .dem-tt button:nth-child(3) { --c: var(--c-green-hi); }
+  html.toi .dem-tt button.on b, html.toi .dem-tt button.on span { color: var(--toi-chu); }
+  html.toi .tt-c { border-color: var(--c-pink); }
+  .lo { color: var(--toi-chu); }
+  html.toi .tiep { background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--m) 38%, transparent), transparent 60%), linear-gradient(135deg, #1b56a0, var(--c-blue) 55%, #0c2a52);
+    box-shadow: 0 12px 28px rgba(19,66,124,.55), inset 0 0 0 1px rgba(123,151,220,.3); position: relative; overflow: visible; }
+  html.toi .tiep .lo { background: var(--m); }
+  html.toi .vt button.chon { background: rgba(123,151,220,.16); }
+  html.toi .msg { color: var(--hint); }
+
+  /* viền mảnh bo góc quanh từng việc, cùng màu loại việc, để các việc tách bạch */
+  html.toi .the { box-shadow: inset 4px 0 0 var(--m), inset 0 0 0 1px color-mix(in srgb, var(--m) 42%, transparent); }
+  html.toi .dong.qua .noi.the { box-shadow: inset 4px 0 0 var(--ray), inset 0 0 0 1px var(--vien); }
+  html.toi .tt, html.toi .tiep { outline: 1px solid rgba(154,162,180,.16); outline-offset: -1px; }
+  html.toi .vt button { box-shadow: inset 0 0 0 1px var(--vien); }
+
+  /* ══ Mèo sticker (tự vẽ, viền trắng như sticker) ══ */
+  .meo { display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); }
+  .meo-o { display: inline-block; flex: none; line-height: 0; }
+  .rong .meo-o, .msg .meo { display: block; width: max-content; margin: 0 auto 12px; }
+  .tiep .meo-o { position: absolute; right: 8px; top: -27px; }
+  .tiep .meo-o .meo { transform: rotate(10deg); }
+  .meo-o.nhun { animation: nhun .6s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes nhun { 0% { transform: scale(.55) rotate(-16deg); } 55% { transform: scale(1.12) rotate(7deg); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .meo-o.nhun { animation: none; } }
+  .thanh-tg { gap: 8px; cursor: pointer; }
+  .nhom .meo-o { align-self: center; margin-right: -2px; }
+  .chuc { position: fixed; left: 50%; bottom: calc(var(--duoi) + 26px); z-index: 20; display: flex; align-items: center; gap: 10px;
+    padding: 8px 18px 8px 10px; border-radius: 22px; background: #232c44; box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(123,151,220,.25);
+    font-weight: 700; font-size: 15.5px; white-space: nowrap; transform: translate(-50%, 140%); opacity: 0; transition: transform .45s cubic-bezier(.2,1.4,.3,1), opacity .2s; pointer-events: none; }
+  .chuc.on { transform: translate(-50%, 0); opacity: 1; }
+  .chuc .meo { animation: lac .5s ease-in-out 2 alternate; }
+  @keyframes lac { from { transform: rotate(-12deg) scale(.9); } to { transform: rotate(10deg) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .chuc { transition: opacity .2s; } .chuc .meo { animation: none; } }
+
   @media (prefers-reduced-motion: reduce) { .panel, .sheet { transition: none; } .xoay { animation-duration: 2.4s; } }
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="thanh-tg">Việc Media</div>
+  <div class="thanh-tg" id="tieuDe">Việc Media</div>
   <div class="chuyen" id="views" role="tablist"></div>
   <div class="tim">
     <label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
@@ -223,7 +370,7 @@
     <select id="nguoi" aria-label="Người nhận"><option value="">Mọi người</option></select>
   </div>
 </div></header>
-<main id="main" class="wrap"><div class="msg">Đang tải…</div></main>
+<main id="main" class="wrap"><div class="msg">Đang tải… 🐾</div></main>
 <div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -233,7 +380,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyU2QfaK-QPZjvZnGkjgvLI
 const tg = window.Telegram && Telegram.WebApp;
 const ban = v => !!(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v));
 const ST = { MOI: 'Chưa nhận', DANG: 'Đang làm', XONG: 'Xong' };
-const VIEWS = [{ k: 'gio', t: 'Lịch làm' }, { k: 'lich', t: 'Theo hạn' }, { k: 'toi', t: 'Của tôi' }, { k: 'bang', t: 'Bảng' }];
+const VIEWS = [{ k: 'gio', t: 'Lịch làm' }, { k: 'lich', t: 'Theo hạn' }, { k: 'toi', t: 'Của tôi' }, { k: 'bang', t: 'Bảng' }];   // icon: ICON[k]
 let data = { viec: [], toi: '', homNay: '' }, view = 'gio', tab = ST.MOI, dangMo = null;
 
 const $ = id => document.getElementById(id);
@@ -338,8 +485,290 @@ function conHan(v) {
 }
 const chip = c => !c ? null : c[0] === 'nhe' ? el('span', { class: 'nhe' }, c[1]) : el('span', { class: 'con ' + c[0] }, c[1]);
 
+/* ── icon (nét, 24×24) và màu theo loại việc ── */
+const ICON = {
+  gio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  lich: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  toi: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  bang: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  may: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  quay: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+  sua: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>',
+  loa: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  den: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  man: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  khac: '<path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M5 19l2.5-2.5M16.5 7.5 19 5"/>',
+  cong: '<path d="M12 5v14M5 12h14"/>',
+  xong: '<path d="m5 12 5 5 9-10"/>',
+  tra: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  mo: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  khoa: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  giao: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>',
+  thuMuc: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  but: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+};
+const ic = (k, n) => SVG('<svg class="ic" width="' + (n || 18) + '" height="' + (n || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>');
+// thứ tự quan trọng: "Hậu kỳ video" là hậu kỳ, không phải quay
+const LOAI = [[/âm thanh/i, 'Âm thanh', '#b0b48e', 'loa'], [/ánh sáng/i, 'Ánh sáng', '#b0b48e', 'den'], [/\bled\b/i, 'LED', '#b0b48e', 'man'],
+  [/trực/i, 'Trực', '#b0b48e', 'loa'], [/hậu kỳ|dựng|edit|cân màu|thiết kế/i, 'Hậu kỳ', '#d9917d', 'sua'],
+  [/quay|video|livestream|flycam/i, 'Quay', '#d3a7c2', 'quay'], [/chụp|ảnh/i, 'Chụp', '#7b97dc', 'may']];
+function loaiCua(v) {
+  const x = LOAI.find(t => t[0].test(v.loai || '')) || LOAI.find(t => t[0].test(v.hangMuc || ''));
+  return x ? { ten: x[1], mau: x[2], ic: x[3] } : { ten: 'Việc', mau: '#a98a85', ic: 'khac' };
+}
+const mauLoai = v => '--m:' + loaiCua(v).mau;
+const chipLoai = (v, ten) => { const l = loaiCua(v); return el('span', { class: 'lo' }, ic(l.ic, 13), ten || l.ten); };
+const dauThe = (v, phu, ten) => el('div', { class: 'dt' }, chipLoai(v, ten), phu ? el('span', { class: 'da1' }, phu) : null);
+
+/* ── mèo sticker: mèo cam lè lưỡi (blep), mèo ngủ, mèo quẩy. Tự vẽ, không dùng ảnh meme có bản quyền. ── */
+const DAU_MEO = 'M20 42 L25 8 L48 28 Q60 24 72 28 L95 8 L100 42 Q108 64 96 83 Q80 101 60 101 Q40 101 24 83 Q12 64 20 42Z';
+// NET = màu nét (miệng, râu, lông mày): đổi theo màu lông để mèo đen vẫn rõ mặt
+const MUI = '<path d="M57 67h6l-3 3.5z" fill="#d3a7c2"/>';
+const TIM = (x, y) => '<path d="M' + x + ' ' + (y + 6) + 'l-8.5-8.5a4.8 4.8 0 0 1 8.5-6a4.8 4.8 0 0 1 8.5 6z" fill="#ff6f9c" stroke="#fff" stroke-width="1.5"/>';
+const MAT = {
+  blep: '<circle cx="42" cy="56" r="11.5" fill="#fff"/><circle cx="46" cy="60" r="5.5" fill="#12141c"/><circle cx="80" cy="54" r="7" fill="#fff"/><circle cx="77" cy="51" r="3.3" fill="#12141c"/>' + MUI +
+    '<path d="M52 73q4 4 8 0q4 4 8 0" stroke="NET" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M57 75q0 10 4.5 10t4.5-10" fill="#ff8fb1" stroke="NET" stroke-width="2"/>',
+  ngu: '<path d="M33 58q8 6 16 0M71 58q8 6 16 0" stroke="NET" stroke-width="3" fill="none" stroke-linecap="round"/>' + MUI +
+    '<path d="M55 76q5 3 10 0" stroke="NET" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="71" cy="79" r="5" fill="#cfe3ff" stroke="#12141c" stroke-width="1.6"/>' +
+    '<text x="96" y="22" font-family="Arial Black,Arial" font-weight="900" font-size="20" fill="#7b97dc" stroke="#fff" stroke-width="1">z</text><text x="106" y="8" font-family="Arial Black,Arial" font-weight="900" font-size="13" fill="#7b97dc">z</text>',
+  quay: '<path d="M34 58l8-7 8 7M70 58l8-7 8 7" stroke="NET" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' + MUI +
+    '<path d="M48 72q12 18 24 0z" fill="#12141c"/><path d="M53 78q7 7 14 0" fill="#ff8fb1"/>' +
+    '<path d="M44 26 60 2 76 26z" fill="#7b97dc" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M50 20l7-9M58 26l9-12M66 26l5-7" stroke="#d3a7c2" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="60" cy="0" r="5" fill="#d3a7c2" stroke="#fff" stroke-width="2"/><circle cx="10" cy="30" r="3.5" fill="#d3a7c2"/><circle cx="110" cy="40" r="3.5" fill="#b0b48e"/>' +
+    '<rect x="104" y="14" width="6" height="6" rx="1" fill="#d9917d" transform="rotate(20 107 17)"/><rect x="6" y="56" width="6" height="6" rx="1" fill="#7b97dc" transform="rotate(-15 9 59)"/>',
+  ngau: '<rect x="27" y="48" width="28" height="16" rx="7" fill="#12141c" stroke="#fff" stroke-width="1.5"/><rect x="65" y="48" width="28" height="16" rx="7" fill="#12141c" stroke="#fff" stroke-width="1.5"/>' +
+    '<path d="M55 54h10" stroke="#12141c" stroke-width="4"/><path d="M32 52h9M70 52h9" stroke="#fff" stroke-width="2.5" opacity=".55" stroke-linecap="round"/>' + MUI +
+    '<path d="M53 76q9 5 16-3" stroke="NET" stroke-width="2.8" fill="none" stroke-linecap="round"/>',
+  tim: TIM(42, 52) + TIM(78, 52) + MUI + '<path d="M50 73q10 14 20 0z" fill="#12141c"/><path d="M54 78q6 5 12 0" fill="#ff8fb1"/>' + TIM(104, 18).replace('#ff6f9c', '#d3a7c2'),
+  khoc: '<circle cx="42" cy="56" r="10" fill="#12141c"/><circle cx="45.5" cy="52" r="3.6" fill="#fff"/><circle cx="39" cy="60" r="1.8" fill="#fff"/>' +
+    '<circle cx="78" cy="56" r="10" fill="#12141c"/><circle cx="81.5" cy="52" r="3.6" fill="#fff"/><circle cx="75" cy="60" r="1.8" fill="#fff"/>' + MUI +
+    '<path d="M36 65q-3 14 1 28M84 65q3 14-1 28" stroke="#8fc4ff" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<path d="M51 80q4.5-5 9 0q4.5-5 9 0" stroke="NET" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  hoang: '<circle cx="42" cy="55" r="12" fill="#fff"/><circle cx="42" cy="55" r="2.8" fill="#12141c"/><circle cx="78" cy="55" r="12" fill="#fff"/><circle cx="78" cy="55" r="2.8" fill="#12141c"/>' + MUI +
+    '<ellipse cx="60" cy="81" rx="6" ry="8" fill="#12141c"/><path d="M101 28q7 11 0 15q-7-4 0-15z" fill="#8fc4ff" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M30 40l14 5M90 40l-14 5" stroke="NET" stroke-width="2.6" stroke-linecap="round"/>',
+  cau: '<path d="M30 45l19 8M90 45l-19 8" stroke="NET" stroke-width="3.6" stroke-linecap="round"/>' +
+    '<path d="M33 57h17q-1 8-8.5 8T33 57zM70 57h17q-1 8-8.5 8T70 57z" fill="#12141c"/>' + MUI +
+    '<path d="M51 82q9-8 18 0" stroke="NET" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
+    '<path d="M95 15q5 5 0 10M107 15q-5 5 0 10M96 13q5 5 10 0M96 27q5-5 10 0" stroke="#ff6b5e" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  nhay: '<path d="M33 52l11 5-11 5" stroke="NET" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="78" cy="56" r="10" fill="#fff"/><circle cx="78" cy="57" r="5" fill="#12141c"/><circle cx="80" cy="54.5" r="1.7" fill="#fff"/>' + MUI +
+    '<path d="M50 74q10 6 20 0" stroke="NET" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M62 76q1 11 6 11t4-12" fill="#ff8fb1" stroke="NET" stroke-width="2"/>' +
+    '<path d="M104 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/>',
+  soc: '<circle cx="42" cy="56" r="5" fill="#12141c"/><circle cx="78" cy="56" r="5" fill="#12141c"/>' + MUI +
+    '<ellipse cx="60" cy="82" rx="8" ry="10" fill="#12141c"/><ellipse cx="60" cy="86" rx="5" ry="4" fill="#ff8fb1"/>' +
+    '<path d="M104 8v18" stroke="#ff6b5e" stroke-width="6" stroke-linecap="round"/><circle cx="104" cy="35" r="3.5" fill="#ff6b5e"/>' +
+    '<path d="M14 20l8 6M8 34l10 2" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  ngo: '<circle cx="42" cy="56" r="11" fill="#fff"/><circle cx="49" cy="58" r="5" fill="#12141c"/><circle cx="78" cy="56" r="11" fill="#fff"/><circle cx="71" cy="58" r="5" fill="#12141c"/>' + MUI +
+    '<path d="M50 76q5-3 10 1t10-1" stroke="NET" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M47 80q-3 9 1 13" stroke="#8fc4ff" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+  hihi: '<path d="M33 57h15M72 57h15" stroke="NET" stroke-width="4" stroke-linecap="round"/><path d="M34 53q7-3 14 0M72 53q7-3 14 0" stroke="NET" stroke-width="2" fill="none" opacity=".6"/>' + MUI +
+    '<path d="M52 74q4 5 8 0q4 5 8 0" stroke="NET" stroke-width="2.8" fill="none" stroke-linecap="round"/>',
+  chup: '<path d="M34 56l8-6 8 6M70 56l8-6 8 6" stroke="NET" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' + MUI +
+    '<rect x="33" y="72" width="54" height="34" rx="7" fill="#2a2f40" stroke="#fff" stroke-width="3"/><rect x="40" y="66" width="13" height="8" rx="2" fill="#2a2f40" stroke="#fff" stroke-width="2"/>' +
+    '<circle cx="60" cy="89" r="11.5" fill="#7b97dc" stroke="#fff" stroke-width="3"/><circle cx="60" cy="89" r="4.5" fill="#12141c"/><circle cx="57" cy="86" r="1.6" fill="#fff"/><circle cx="79" cy="79" r="2.6" fill="#ff6b5e"/>' +
+    '<ellipse cx="31" cy="95" rx="8" ry="7" fill="LONG" stroke="#fff" stroke-width="3"/><ellipse cx="89" cy="95" rx="8" ry="7" fill="LONG" stroke="#fff" stroke-width="3"/>' +
+    '<path d="M104 60l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/>',
+  tai: '<path d="M33 58q8-7 16 0M71 58q8-7 16 0" stroke="NET" stroke-width="3" fill="none" stroke-linecap="round"/>' + MUI +
+    '<path d="M53 75q7 6 14 0" stroke="NET" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+    '<path d="M16 56q0-50 44-50t44 50" stroke="#12141c" stroke-width="7" fill="none"/><path d="M16 56q0-50 44-50t44 50" stroke="#7b97dc" stroke-width="3" fill="none"/>' +
+    '<rect x="8" y="50" width="16" height="26" rx="7" fill="#d3a7c2" stroke="#fff" stroke-width="3"/><rect x="96" y="50" width="16" height="26" rx="7" fill="#d3a7c2" stroke="#fff" stroke-width="3"/>' +
+    '<path d="M110 16v14a4 4 0 1 1-3-4V12l9-3v12a4 4 0 1 1-3-4" fill="#b0b48e" stroke="#fff" stroke-width="1.5"/>',
+  doi: '<circle cx="42" cy="56" r="10" fill="#12141c"/><circle cx="45.5" cy="52" r="3.6" fill="#fff"/><circle cx="78" cy="56" r="10" fill="#12141c"/><circle cx="81.5" cy="52" r="3.6" fill="#fff"/>' + MUI +
+    '<path d="M38 80q22-14 44 0q-22 14-44 0z" fill="#9aa2b4" stroke="#fff" stroke-width="2.5"/><path d="M82 80l12-9v18z" fill="#9aa2b4" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<circle cx="46" cy="78" r="2.2" fill="#12141c"/><path d="M56 74v12M64 73v14" stroke="#fff" stroke-width="1.6" opacity=".6"/>',
+  vuong: '<circle cx="42" cy="56" r="11" fill="#fff"/><circle cx="44" cy="57" r="5" fill="#12141c"/><circle cx="78" cy="56" r="11" fill="#fff"/><circle cx="80" cy="57" r="5" fill="#12141c"/>' + MUI +
+    '<path d="M53 75q7 5 14 0" stroke="NET" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+    '<path d="M38 26l7-16 8 9 7-14 7 14 8-9 7 16z" fill="#d9917d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="18" r="3" fill="#d3a7c2"/>',
+};
+// thêm vẻ mặt dùng cho mèo ghép đạo cụ
+const W3 = ' stroke="#fff" stroke-width="3" stroke-linejoin="round"';
+const CANH_SAO = (x, y, c) => '<path d="M' + x + ' ' + (y - 7) + 'l2.5 4.5 4.5 2.5-4.5 2.5-2.5 4.5-2.5-4.5-4.5-2.5 4.5-2.5z" fill="' + (c || '#fff') + '"/>';
+const MAT2 = {
+  vui: '<path d="M34 58l8-7 8 7M70 58l8-7 8 7" stroke="NET" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' + MUI + '<path d="M48 72q12 18 24 0z" fill="#12141c"/><path d="M53 78q7 7 14 0" fill="#ff8fb1"/>',
+  cuoi: '<path d="M33 58q8-7 16 0M71 58q8-7 16 0" stroke="NET" stroke-width="3" fill="none" stroke-linecap="round"/>' + MUI + '<path d="M53 75q7 6 14 0" stroke="NET" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  tron: '<circle cx="42" cy="56" r="10" fill="#12141c"/><circle cx="45.5" cy="52" r="3.6" fill="#fff"/><circle cx="78" cy="56" r="10" fill="#12141c"/><circle cx="81.5" cy="52" r="3.6" fill="#fff"/>' + MUI + '<path d="M54 75q3 3 6 0q3 3 6 0" stroke="NET" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  tham: '<circle cx="42" cy="57" r="9" fill="#fff"/><circle cx="42" cy="59" r="3" fill="#12141c"/><circle cx="78" cy="57" r="9" fill="#fff"/><circle cx="78" cy="59" r="3" fill="#12141c"/>' +
+    '<path d="M32 57a10 10 0 0 1 20 0zM68 57a10 10 0 0 1 20 0z" fill="LONG"/><path d="M32 57h20M68 57h20" stroke="NET" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M34 68q8 4 16 0M70 68q8 4 16 0" stroke="#6a5a9a" stroke-width="3" fill="none" stroke-linecap="round"/>' + MUI + '<path d="M54 79h12" stroke="NET" stroke-width="2.6" stroke-linecap="round"/>',
+  lan: '<path d="M33 51l11 6-11 6M87 51l-11 6 11 6" stroke="NET" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' + MUI +
+    '<path d="M45 72q15 24 30 0z" fill="#12141c"/><path d="M51 81q9 8 18 0" fill="#ff8fb1"/><path d="M29 63q-7 7-4 14M91 63q7 7 4 14" stroke="#8fc4ff" stroke-width="4" fill="none" stroke-linecap="round"/>',
+  huh: '<circle cx="42" cy="57" r="10" fill="#fff"/><circle cx="43" cy="58" r="4.5" fill="#12141c"/><circle cx="78" cy="58" r="6.5" fill="#fff"/><circle cx="78" cy="58.5" r="3.2" fill="#12141c"/>' +
+    '<path d="M31 40q11-8 22-2M69 48h18" stroke="NET" stroke-width="3" fill="none" stroke-linecap="round"/>' + MUI + '<path d="M52 78q4-3 8 0t8 0" stroke="NET" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  long: '<circle cx="42" cy="57" r="12" fill="#12141c"/><circle cx="46" cy="52" r="4.5" fill="#fff"/><circle cx="38" cy="61" r="2.4" fill="#fff"/><circle cx="44" cy="63" r="1.3" fill="#fff"/>' +
+    '<circle cx="78" cy="57" r="12" fill="#12141c"/><circle cx="82" cy="52" r="4.5" fill="#fff"/><circle cx="74" cy="61" r="2.4" fill="#fff"/><circle cx="80" cy="63" r="1.3" fill="#fff"/>' + MUI +
+    '<path d="M56 76q4 3 8 0" stroke="NET" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  tien: '<text x="42" y="64" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="#b0b48e" stroke="NET" stroke-width="1.2">₫</text>' +
+    '<text x="78" y="64" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="#b0b48e" stroke="NET" stroke-width="1.2">₫</text>' + MUI + '<path d="M48 72q12 18 24 0z" fill="#12141c"/><path d="M53 78q7 7 14 0" fill="#ff8fb1"/>',
+  thuong: '<circle cx="42" cy="56" r="11" fill="#fff"/><circle cx="44" cy="57" r="5" fill="#12141c"/><circle cx="78" cy="56" r="11" fill="#fff"/><circle cx="80" cy="57" r="5" fill="#12141c"/>' + MUI +
+    '<path d="M53 75q7 5 14 0" stroke="NET" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+};
+// mèo ghép: [vẻ mặt, đạo cụ phía trước, đạo cụ phía sau đầu]
+const PHU = {
+  // ── mèo làm nghề Media ──
+  mayQuay: ['nhay', '<g' + W3 + '><rect x="74" y="56" width="40" height="26" rx="5" fill="#2a2f40"/><path d="M114 62l10-6v26l-10-6z" fill="#2a2f40"/><rect x="80" y="48" width="22" height="8" rx="2" fill="#2a2f40"/></g>' +
+    '<circle cx="92" cy="69" r="7.5" fill="#7b97dc" stroke="#fff" stroke-width="2"/><circle cx="108" cy="61" r="2.6" fill="#ff6b5e"/>'],
+  flycam: ['tron', '<path d="M30 -6h60" stroke="#2a2f40" stroke-width="4"/><rect x="48" y="-12" width="24" height="12" rx="4" fill="#2a2f40"' + W3 + '/>' +
+    '<ellipse cx="28" cy="-9" rx="13" ry="3" fill="#cfd5e3" opacity=".9"/><ellipse cx="92" cy="-9" rx="13" ry="3" fill="#cfd5e3" opacity=".9"/><circle cx="60" cy="2" r="3.5" fill="#7b97dc"/>' +
+    '<rect x="42" y="84" width="36" height="20" rx="6" fill="#2a2f40"' + W3 + '/><path d="M50 84l-4-10M70 84l4-10" stroke="#9aa2b4" stroke-width="2"/><circle cx="51" cy="94" r="3.5" fill="#d3a7c2"/><circle cx="69" cy="94" r="3.5" fill="#b0b48e"/>'],
+  denTuong: ['ngau', '<path d="M-4 -4h28l-5 24H1z" fill="#f5eff2" stroke="#2a2f40" stroke-width="3" stroke-linejoin="round"/><path d="M10 20v46" stroke="#2a2f40" stroke-width="3"/>' +
+    '<path d="M24 8l16 10M22 18l14 12" stroke="#ffe7a3" stroke-width="3" stroke-linecap="round"/>' + CANH_SAO(112, 30, '#ffe7a3')],
+  dungPhim: ['tham', '<path d="M16 56q0-50 44-50t44 50" stroke="#12141c" stroke-width="7" fill="none"/><path d="M16 56q0-50 44-50t44 50" stroke="#7b97dc" stroke-width="3" fill="none"/>' +
+    '<rect x="8" y="50" width="16" height="26" rx="7" fill="#d3a7c2"' + W3 + '/><rect x="96" y="50" width="16" height="26" rx="7" fill="#d3a7c2"' + W3 + '/>' +
+    '<rect x="28" y="74" width="64" height="32" rx="4" fill="#2a2f40"' + W3 + '/><rect x="33" y="80" width="30" height="5" rx="2" fill="#d3a7c2"/><rect x="45" y="88" width="40" height="5" rx="2" fill="#7b97dc"/>' +
+    '<rect x="35" y="96" width="24" height="5" rx="2" fill="#b0b48e"/><path d="M66 77v26" stroke="#ff6b5e" stroke-width="2"/>'],
+  mic: ['vui', '<path d="M88 106l-12-26" stroke="#2a2f40" stroke-width="7" stroke-linecap="round"/><circle cx="74" cy="76" r="9.5" fill="#9aa2b4"' + W3 + '/>' +
+    '<path d="M68 72l12 8M69 79l9-10" stroke="#5e6578" stroke-width="1.5"/><ellipse cx="88" cy="98" rx="8" ry="7" fill="LONG"' + W3 + '/>' +
+    '<path d="M98 56q6 6 0 12M104 52q10 10 0 20" stroke="#d3a7c2" stroke-width="2.5" fill="none" stroke-linecap="round"/>'],
+  clapper: ['hihi', '<g' + W3 + '><rect x="28" y="80" width="64" height="26" rx="3" fill="#2a2f40"/><path d="M28 70l60-9 2 11-60 9z" fill="#2a2f40"/></g>' +
+    '<path d="M37 69l6 8M50 67l6 8M63 65l6 8M76 63l6 8" stroke="#f5eff2" stroke-width="4"/>' +
+    '<text x="60" y="97" text-anchor="middle" font-family="Arial" font-weight="800" font-size="10" fill="#f5eff2">TAKE 1</text>'],
+  render: ['tham', '<rect x="26" y="72" width="68" height="34" rx="4" fill="#2a2f40"' + W3 + '/><text x="60" y="84" text-anchor="middle" font-family="Arial" font-weight="800" font-size="8" fill="#f5eff2">RENDER 99%</text>' +
+    '<rect x="34" y="89" width="52" height="7" rx="3.5" fill="#3c4259"/><rect x="34" y="89" width="50" height="7" rx="3.5" fill="#b0b48e"/>' +
+    '<path d="M101 28q7 11 0 15q-7-4 0-15z" fill="#8fc4ff" stroke="#fff" stroke-width="2"/>'],
+  theNho: ['vui', '<g transform="rotate(-12 94 82)"><path d="M86 62h14l6 6v26H86z" fill="#7b97dc"' + W3 + '/><path d="M90 62v6M94 62v6M98 62v6" stroke="#f5eff2" stroke-width="1.6"/>' +
+    '<text x="96" y="88" text-anchor="middle" font-size="8" font-weight="800" font-family="Arial" fill="#f5eff2">SD</text></g><ellipse cx="94" cy="100" rx="8" ry="7" fill="LONG"' + W3 + '/>' + CANH_SAO(112, 50)],
+  daoDien: ['vui', '<path d="M28 23q30-28 64-5q-32 9-64 5z" fill="#d9917d"' + W3 + '/><path d="M60 8V0" stroke="#2a2f40" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M28 78 2 64v30z" fill="#d3a7c2"' + W3 + '/><rect x="26" y="72" width="11" height="13" rx="3" fill="#2a2f40" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M-4 60l-4-4M-6 80h-5M-4 98l-4 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'],
+  live: ['nhay', '<path d="M94 106l12-54" stroke="#9aa2b4" stroke-width="4" stroke-linecap="round"/><rect x="96" y="16" width="24" height="38" rx="4" fill="#2a2f40"' + W3 + '/>' +
+    '<rect x="99" y="21" width="16" height="8" rx="2" fill="#ff6b5e"/><text x="107" y="27.5" text-anchor="middle" font-size="6" font-weight="900" font-family="Arial" fill="#fff">LIVE</text>' +
+    '<path d="M101 38h14M101 44h9" stroke="#d3a7c2" stroke-width="2" stroke-linecap="round"/>' + TIM(10, 30)],
+  yTuong: ['tron', '<circle cx="60" cy="-2" r="11" fill="#ffe7a3"' + W3 + '/><rect x="55" y="8" width="10" height="7" rx="2" fill="#9aa2b4" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M60 -16v-3M45 -11l-3-3M75 -11l3-3M43 -1h-4M77 -1h4" stroke="#ffe7a3" stroke-width="2.5" stroke-linecap="round"/>'],
+  dj: ['ngau', '<rect x="20" y="82" width="80" height="24" rx="5" fill="#2a2f40"' + W3 + '/><circle cx="36" cy="94" r="7.5" fill="#3c4259" stroke="#d3a7c2" stroke-width="2.5"/>' +
+    '<circle cx="84" cy="94" r="7.5" fill="#3c4259" stroke="#7b97dc" stroke-width="2.5"/><path d="M53 87v14M60 87v14M67 87v14" stroke="#9aa2b4" stroke-width="2"/>' +
+    '<rect x="50" y="90" width="6" height="4" fill="#b0b48e"/><rect x="57" y="95" width="6" height="4" fill="#d9917d"/><rect x="64" y="88" width="6" height="4" fill="#d3a7c2"/>' +
+    '<path d="M110 16v14a4 4 0 1 1-3-4V12l9-3v12a4 4 0 1 1-3-4" fill="#b0b48e" stroke="#fff" stroke-width="1.5"/>'],
+  polaroid: ['cuoi', '<g transform="rotate(8 62 86)"><rect x="40" y="66" width="44" height="40" rx="2" fill="#f5eff2"' + W3 + '/><rect x="45" y="71" width="34" height="24" fill="#7b97dc"/>' +
+    '<path d="M45 95l10-12 7 7 6-6 11 11z" fill="#b0b48e"/><circle cx="72" cy="77" r="3" fill="#ffe7a3"/></g>' + CANH_SAO(104, 40)],
+  ringLight: ['nhay', '', '<circle cx="60" cy="52" r="57" fill="none" stroke="#fff" stroke-width="11"/><circle cx="60" cy="52" r="57" fill="none" stroke="#ffe7a3" stroke-width="6"/>'],
+  bangMau: ['cuoi', '<path d="M28 92q0-20 26-20t28 14q0 8-10 8t-6 8q0 6-14 6t-24-16z" fill="#efe2d4"' + W3 + '/>' +
+    '<circle cx="42" cy="86" r="4.5" fill="#13427c"/><circle cx="54" cy="80" r="4.5" fill="#be7764"/><circle cx="68" cy="82" r="4.5" fill="#d3a7c2"/><circle cx="44" cy="97" r="4.5" fill="#929674"/>' +
+    '<path d="M88 106l16-30" stroke="#d9917d" stroke-width="4" stroke-linecap="round"/><path d="M104 76l4-8" stroke="#13427c" stroke-width="6" stroke-linecap="round"/>'],
+  gimbal: ['tron', '<path d="M96 106V76" stroke="#2a2f40" stroke-width="7" stroke-linecap="round"/><path d="M96 76h10V62" stroke="#2a2f40" stroke-width="4" fill="none" stroke-linejoin="round"/>' +
+    '<rect x="88" y="44" width="32" height="18" rx="4" fill="#2a2f40"' + W3 + '/><circle cx="112" cy="53" r="3.2" fill="#7b97dc"/><ellipse cx="96" cy="96" rx="8" ry="7" fill="LONG"' + W3 + '/>'],
+  theMedia: ['thuong', '<path d="M42 82l18 10 18-10" stroke="#7b97dc" stroke-width="3.5" fill="none"/><rect x="45" y="88" width="30" height="19" rx="3" fill="#f5eff2" stroke="#fff" stroke-width="2"/>' +
+    '<text x="60" y="101" text-anchor="middle" font-size="7.5" font-weight="900" font-family="Arial" fill="#13427c">MEDIA</text>'],
+  // ── mèo meme ──
+  deadline: ['tham', '<rect x="70" y="76" width="24" height="28" rx="4" fill="#f5eff2"' + W3 + '/><path d="M94 82q8 0 8 8t-8 8" stroke="#f5eff2" stroke-width="4" fill="none"/>' +
+    '<rect x="70" y="84" width="24" height="6" fill="#be7764"/><path d="M76 70q-3-5 0-9M84 70q-3-5 0-9" stroke="#9aa2b4" stroke-width="2.2" fill="none" stroke-linecap="round"/>'],
+  hop: ['tron', '<path d="M18 74h84v34H18z" fill="#a98a85"' + W3 + '/><path d="M18 74 6 60l22 2zM102 74l12-14-22 2z" fill="#8a706b"' + W3 + '/>' +
+    '<text x="60" y="97" text-anchor="middle" font-size="9" font-weight="900" font-family="Arial" fill="#5a4642">FRAGILE</text>'],
+  banhMi: ['hihi', '', '<path d="M2 46Q-4 4 32 4q22 0 28 8 6-8 28-8 36 0 30 42-2 8-4 20v42H6V66Q4 54 2 46z" fill="#d9917d" stroke="#fff" stroke-width="5"/>' +
+    '<path d="M9 48Q5 12 32 11q22 0 28 8 6-8 28-8 27 1 23 37-2 8-3 18v42H12V66Q11 56 9 48z" fill="#efe2d4"/>'],
+  traSua: ['tim', '<path d="M70 70h28l-4 36H74z" fill="#e8d3c0"' + W3 + '/><path d="M68 70h32" stroke="#d3a7c2" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M88 70l8-22" stroke="#7b97dc" stroke-width="4" stroke-linecap="round"/><circle cx="78" cy="98" r="3" fill="#3c2a2a"/><circle cx="87" cy="100" r="3" fill="#3c2a2a"/><circle cx="83" cy="92" r="3" fill="#3c2a2a"/>'],
+  huh: ['huh', '<text x="98" y="28" font-size="26" font-weight="900" font-family="Arial Black,Arial" fill="#7b97dc" stroke="#fff" stroke-width="1.5">?</text>' +
+    '<text x="4" y="24" font-size="17" font-weight="900" font-family="Arial Black,Arial" fill="#d3a7c2" stroke="#fff" stroke-width="1">?</text>'],
+  coTrang: ['khoc', '<path d="M98 106V28" stroke="#9aa2b4" stroke-width="3.5" stroke-linecap="round"/><path d="M98 30q12-6 22 0v22q-10-6-22 0z" fill="#f5eff2" stroke="#2a2f40" stroke-width="2"/>' +
+    '<ellipse cx="98" cy="98" rx="8" ry="7" fill="LONG"' + W3 + '/>'],
+  sinhNhat: ['vui', '<rect x="28" y="84" width="64" height="22" rx="4" fill="#d3a7c2"' + W3 + '/><path d="M28 90q8 6 16 0t16 0 16 0 16 0" stroke="#f5eff2" stroke-width="4" fill="none"/>' +
+    '<rect x="57" y="70" width="6" height="14" rx="2" fill="#7b97dc" stroke="#fff" stroke-width="1.5"/><path d="M60 61q5 5 0 9q-5-4 0-9z" fill="#ffb347"/>' +
+    '<circle cx="10" cy="30" r="3.5" fill="#d3a7c2"/><circle cx="110" cy="40" r="3.5" fill="#b0b48e"/>'],
+  tet: ['cuoi', '<path d="M16 28 60 -8l44 36q-44 9-88 0z" fill="#e9d7a8"' + W3 + '/><path d="M38 10h44M28 19h64" stroke="#c9b27a" stroke-width="1.5"/>' +
+    '<rect x="80" y="74" width="22" height="30" rx="3" fill="#ff6b5e"' + W3 + '/><circle cx="91" cy="87" r="5" fill="#ffd36b"/>'],
+  mua: ['cuoi', '<path d="M6 24Q60-32 114 24q-9-6-18 0-9-6-18 0-9-6-18 0-9-6-18 0-9-6-18 0-9-6-18 0z" fill="#7b97dc"' + W3 + '/><path d="M60 -4v-8" stroke="#2a2f40" stroke-width="3"/>' +
+    '<path d="M2 40l-3 8M116 44l-3 8M112 74l-3 8M6 76l-3 8M-2 60l-3 8" stroke="#8fc4ff" stroke-width="2.5" stroke-linecap="round"/>'],
+  anMi: ['tron', '<path d="M26 84h68q-4 22-34 22T26 84z" fill="#d9917d"' + W3 + '/><path d="M57 84q-3-7 0-12M63 84q3-7 0-12" stroke="#f3dfa0" stroke-width="3" fill="none"/>' +
+    '<path d="M76 86l20-26M82 86l20-24" stroke="#a98a85" stroke-width="3" stroke-linecap="round"/><path d="M34 93h52" stroke="#13427c" stroke-width="2.5"/>'],
+  cuoiLan: ['lan', '<text x="92" y="20" font-size="13" font-weight="900" font-family="Arial Black,Arial" fill="#d9917d" stroke="#fff" stroke-width="1" transform="rotate(14 100 16)">HA</text>' +
+    '<text x="0" y="34" font-size="13" font-weight="900" font-family="Arial Black,Arial" fill="#d3a7c2" stroke="#fff" stroke-width="1" transform="rotate(-14 8 30)">HA</text>'],
+  vayTay: ['cuoi', '<ellipse cx="102" cy="64" rx="10" ry="12" fill="LONG"' + W3 + '/><path d="M97 56v-5M102 54v-6M107 56v-5" stroke="NET" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<path d="M114 48q6 4 6 10M116 40q10 6 10 18" stroke="#d3a7c2" stroke-width="2.4" fill="none" stroke-linecap="round"/>'],
+  xinXo: ['long', '<ellipse cx="51" cy="99" rx="10" ry="8" fill="LONG"' + W3 + '/><ellipse cx="69" cy="99" rx="10" ry="8" fill="LONG"' + W3 + '/>' + CANH_SAO(104, 30) + CANH_SAO(14, 36, '#d3a7c2')],
+  nguGat: ['ngu', '<rect x="16" y="86" width="88" height="20" rx="4" fill="#3c4259"' + W3 + '/><path d="M23 92h74M23 99h74" stroke="#9aa2b4" stroke-width="4" stroke-dasharray="6 3"/>' +
+    '<path d="M65 80q2 7 0 11" stroke="#8fc4ff" stroke-width="3" stroke-linecap="round"/>'],
+  giatDien: ['soc', '<path d="M42 26l4-13 6 10 8-15 8 15 6-10 4 13" fill="LONG"' + W3 + '/>' +
+    '<path d="M6 8l9 11-7 2 9 13M110 54l-7 9 6 2-7 11" stroke="#ffe7a3" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'],
+  idol: ['nhay', '<path d="M90 14 76 5v18zM90 14l14-9v18z" fill="#d3a7c2" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="90" cy="14" r="4.5" fill="#ff8fb1" stroke="#fff" stroke-width="2"/>' +
+    CANH_SAO(12, 40) + CANH_SAO(110, 52, '#d3a7c2') + TIM(16, 84)],
+  off: ['hihi', '<path d="M60 108V96" stroke="#a98a85" stroke-width="4"/><rect x="28" y="73" width="64" height="27" rx="4" fill="#f5eff2"' + W3 + '/>' +
+    '<text x="60" y="93" text-anchor="middle" font-size="16" font-weight="900" font-family="Arial Black,Arial" fill="#ff6b5e">OFF</text>'],
+  luongVe: ['tien', '<circle cx="14" cy="94" r="8" fill="#ffd36b" stroke="#fff" stroke-width="2.5"/><circle cx="106" cy="94" r="8" fill="#ffd36b" stroke="#fff" stroke-width="2.5"/>' +
+    '<circle cx="110" cy="76" r="5.5" fill="#ffd36b" stroke="#fff" stroke-width="2"/><path d="M11 94h6M103 94h6" stroke="#c9a24a" stroke-width="2"/>'],
+};
+const TEN_MEO = { blep: 'Lè lưỡi', ngu: 'Ngủ', quay: 'Quẩy', ngau: 'Ngầu', tim: 'Mắt tim', khoc: 'Khóc', hoang: 'Hoảng', cau: 'Cau có', nhay: 'Nháy mắt', soc: 'Sốc',
+  ngo: 'Ngơ', hihi: 'Hihi', chup: 'Thợ chụp', tai: 'Tai nghe', doi: 'Ngậm cá', vuong: 'Sếp', mayQuay: 'Quay phim', flycam: 'Flycam', denTuong: 'Chỉnh đèn',
+  dungPhim: 'Dựng phim', mic: 'Cầm mic', clapper: 'Clapper', render: 'Chờ render', theNho: 'Thẻ nhớ', daoDien: 'Đạo diễn', live: 'Livestream', yTuong: 'Có ý tưởng',
+  dj: 'Âm thanh', polaroid: 'In ảnh', ringLight: 'Ring light', bangMau: 'Cân màu', gimbal: 'Gimbal', theMedia: 'Thẻ Media', deadline: 'Deadline', hop: 'Hộp giấy',
+  banhMi: 'Bánh mì', traSua: 'Trà sữa', huh: 'Huh?', coTrang: 'Đầu hàng', sinhNhat: 'Sinh nhật', tet: 'Tết', mua: 'Trời mưa', anMi: 'Ăn mì', cuoiLan: 'Cười lăn',
+  vayTay: 'Vẫy tay', xinXo: 'Xin xỏ', nguGat: 'Ngủ gật', giatDien: 'Giật điện', idol: 'Idol', off: 'Off', luongVe: 'Lương về' };
+// màu lông: [nền, sọc, nét]
+const LONG = { cam: ['#be7764', '#8a4f40', '#12141c'], muop: ['#a98a85', '#76605c', '#12141c'], xam: ['#8b93a6', '#5e6578', '#12141c'],
+  kem: ['#efe2d4', '#cdb59f', '#12141c'], den: ['#262a3b', '#3c4259', '#f5eff2'] };
+const KIEU_MEO = Object.keys(MAT).concat(Object.keys(PHU)), TEN_LONG = Object.keys(LONG);
+const ngauNhien = a => a[Math.floor(Math.random() * a.length)];
+function meo(kieu, n, long) {
+  const [nen, soc, net] = LONG[long || 'cam'];
+  return SVG('<svg class="meo" width="' + (n || 96) + '" height="' + (n || 96) + '" viewBox="-9 -22 138 138" aria-hidden="true">' +
+    (PHU[kieu] && PHU[kieu][2] || '') +
+    '<path d="' + DAU_MEO + '" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>' +
+    '<path d="' + DAU_MEO + '" fill="' + nen + '"/>' +
+    '<path d="M28 36l3-19 12 11zM92 36l-3-19-12 11z" fill="#d3a7c2"/>' +
+    '<path d="M52 31l3 11M60 29v12M68 31l-3 11" stroke="' + soc + '" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<ellipse cx="32" cy="74" rx="7" ry="3.5" fill="#d3a7c2" opacity=".75"/><ellipse cx="88" cy="73" rx="7" ry="3.5" fill="#d3a7c2" opacity=".75"/>' +
+    '<path d="M20 66l15 2M20 74l15-2M100 66l-15 2M100 74l-15-2" stroke="' + net + '" stroke-width="2" stroke-linecap="round"/>' +
+    (PHU[kieu] ? (MAT[PHU[kieu][0]] || MAT2[PHU[kieu][0]]) + PHU[kieu][1] : MAT[kieu]).replace(/NET/g, net).replace(/LONG/g, nen) + '</svg>');
+}
+/* Mèo tự đổi: chỉ mèo đang hiện trên màn hình, mỗi con 6–10 giây, lặp vòng trong chủ đề của nó.
+   Ẩn app / cuộn khuất → đứng yên. Mỗi giây chỉ kiểm tra danh sách, không vẽ lại gì nếu chưa tới lượt. */
+const CHU_DE = {
+  tatCa: KIEU_MEO,
+  Chụp: ['chup', 'polaroid', 'theNho', 'flycam', 'ringLight', 'gimbal', 'theMedia'],
+  Quay: ['mayQuay', 'clapper', 'daoDien', 'flycam', 'gimbal', 'live', 'mic'],
+  'Hậu kỳ': ['dungPhim', 'render', 'bangMau', 'tai', 'yTuong'],
+  Trực: ['denTuong', 'dj', 'mic', 'tai', 'theMedia'],
+  treHan: ['hoang', 'soc', 'khoc', 'giatDien', 'deadline'],
+  homNay: ['soc', 'huh', 'yTuong', 'deadline'],
+  xong: ['ngau', 'quay', 'cuoiLan', 'sinhNhat', 'luongVe', 'vayTay'],
+  rong: ['ngu', 'hop', 'banhMi', 'traSua', 'anMi', 'nguGat', 'mua', 'off'],
+};
+['Âm thanh', 'Ánh sáng', 'LED'].forEach(k => CHU_DE[k] = CHU_DE['Trực']);
+CHU_DE['Việc'] = CHU_DE.Chụp.concat(CHU_DE.Quay);
+const MEO_DONG = new Set();
+const _thay = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => e.target._hien = e.isIntersecting)) : null;
+function meoDong(chuDe, n, long) {
+  const ds = CHU_DE[chuDe] || CHU_DE.tatCa, o = el('span', { class: 'meo-o' });
+  Object.assign(o, { _ds: ds, _i: Math.floor(Math.random() * ds.length), _n: n, _long: long, _han: Date.now() + 6000 + Math.random() * 4000, _hien: !_thay });
+  o.append(meo(ds[o._i], n, long || ngauNhien(TEN_LONG)));
+  if (_thay) _thay.observe(o);
+  MEO_DONG.add(o);
+  return o;
+}
+function thayMeo(o) {
+  o._i = (o._i + 1) % o._ds.length;
+  o.replaceChildren(meo(o._ds[o._i], o._n, o._long || ngauNhien(TEN_LONG)));
+  o.classList.remove('nhun'); void o.offsetWidth; o.classList.add('nhun');
+  o._han = Date.now() + 6000 + Math.random() * 4000;
+}
+setInterval(() => {
+  if (document.hidden) return;
+  const now = Date.now();
+  MEO_DONG.forEach(o => {
+    if (!o.isConnected) { MEO_DONG.delete(o); if (_thay) _thay.unobserve(o); return; }   // bị vẽ lại → bỏ
+    if (o._hien && now >= o._han) thayMeo(o);
+  });
+}, 1000);
+let _chuc;
+function chucMung(kieu, chu, long) {      // sticker mèo bật lên ở cuối màn hình
+  if (!_chuc) { _chuc = el('div', { class: 'chuc', role: 'status' }); document.body.append(_chuc); }
+  _chuc.replaceChildren(meo(Array.isArray(kieu) ? ngauNhien(kieu) : kieu, 54, long || ngauNhien(TEN_LONG)), el('span', {}, chu));
+  _chuc.classList.remove('on'); void _chuc.offsetWidth; _chuc.classList.add('on');
+  clearTimeout(_chuc.t); _chuc.t = setTimeout(() => _chuc.classList.remove('on'), 2200);
+}
+const CHUC = {
+  xong: [['quay', 'tim', 'ngau', 'cuoiLan', 'sinhNhat', 'luongVe'], 'Xong rồi! Quẩy thôi 🎉'], nhan: [['ngau', 'blep', 'chup', 'nhay', 'vayTay', 'idol'], 'Nhận rồi nha, chiến thôi 😼'],
+  duan: [['hihi', 'nhay', 'yTuong'], 'Đã chuyển dự án ✨'], mo: [['tim', 'ngo', 'huh'], 'Mở lại rồi đó'], tra: [['khoc', 'coTrang'], 'Đã trả việc, team sẽ hỗ trợ 🥺'],
+  giao: ['vuong', 'Sếp giao việc rồi nha 👑'], dl: [['ngau', 'cau'], 'Chốt hạn rồi, không lùi nữa 🔒'] };
+// chạm vào mèo trên tiêu đề: đổi mèo + một câu ngẫu nhiên
+const CAU_MEO = ['meo meo 🐟', 'đừng chọc tui 😾', 'deadline dí rồi kìa 😿', 'ăn cá chưa?', 'chill thôi 🎧', 'tui là sếp 👑', 'nhận việc đi bạn ơi', 'đi chụp chưa 📸', 'ngủ xíu đã 💤', 'hôm nay xinh vậy 💅'];
+function doiMeoTieuDe() {
+  const o = $('tieuDe').querySelector('.meo-o');
+  o ? thayMeo(o) : $('tieuDe').prepend(meoDong('tatCa', 34));
+}
+
 /* ── người ── */
-const MAU = ['#007aff', '#ff9500', '#34c759', '#af52de', '#ff2d55', '#5ac8fa', '#5856d6', '#a2845e'];
+const MAU = ['#13427c', '#a8604e', '#7d6560', '#6b6f4f', '#9c6886', '#2f5fa3', '#8a5a4c', '#5b6280'];   // tông Coloro, đủ tối cho chữ trắng
 const mau = ten => { let h = 0; for (const ch of ten) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return MAU[h % MAU.length]; };
 const avatar = ten => el('span', { class: 'av', style: 'background:' + mau(ten), 'aria-hidden': 'true' }, (ten.trim().split(/\s+/).pop() || '?')[0].toUpperCase());
 const nguoiNhan = ten => el('span', { class: 'ng' }, avatar(ten), ten);
@@ -350,7 +779,7 @@ function hoiNhan(v, ten) {
   else tg.showConfirm(cau, ok);
 }
 function nutNhan(v) {
-  return el('button', { class: 'nhan-nhanh', on: e => { e.stopPropagation(); rung('cham'); hoiNhan(v); } }, 'Nhận việc');
+  return el('button', { class: 'nhan-nhanh', on: e => { e.stopPropagation(); rung('cham'); hoiNhan(v); } }, ic('cong', 15), 'Nhận việc');
 }
 const ngHoacNhan = v => v.cho ? el('span', { class: 'luu' }, el('span', { class: 'xoay' }), 'Đang lưu')
   : v.trangThai === ST.MOI ? nutNhan(v) : v.nguoi ? nguoiNhan(v.nguoi) : null;
@@ -378,13 +807,13 @@ function oViTri(ds, chon) {
 /* ── vẽ ── */
 function ve() {
   $('views').replaceChildren(...VIEWS.map(x => el('button', { class: view === x.k ? 'on' : '', role: 'tab', 'aria-selected': String(view === x.k),
-    on: () => { if (view === x.k) return; view = x.k; rung('chon'); ve(); window.scrollTo(0, 0); } }, x.t)));
+    on: () => { if (view === x.k) return; view = x.k; rung('chon'); ve(); window.scrollTo(0, 0); } }, ic(x.k, 15), x.t)));
   const soLoc = ($('duan').value ? 1 : 0) + ($('nguoi').value ? 1 : 0);
   $('chuLoc').textContent = soLoc ? 'Lọc (' + soLoc + ')' : 'Lọc';
   const ds = loc();
   $('main').replaceChildren(({ gio: veGio, lich: veLich, toi: veToi, bang: veBang })[view](ds));
 }
-const rong = (t, nut) => el('div', { class: 'rong' }, el('div', {}, t), nut ? el('button', { on: nut[1] }, nut[0]) : null);
+const rong = (t, nut) => el('div', { class: 'rong' }, meoDong('rong', 120), el('div', {}, t), nut ? el('button', { on: nut[1] }, nut[0]) : null);
 const sangView = k => () => { view = k; rung('chon'); ve(); window.scrollTo(0, 0); };
 
 /** Lịch làm: kiểu call sheet — giờ có mặt ở cột trái, vạch đỏ là giờ hiện tại. */
@@ -422,11 +851,11 @@ function dongLich(m, now) {
   const v = m.v, gop = m.ds.length > 1, qua = v.lichS && v.lichE <= now;
   const du = gop ? m.ds.every(x => x.trangThai !== ST.MOI) : v.trangThai !== ST.MOI;
   const canh = m.ds.map(x => x.canhBao).find(Boolean);
-  return el('div', { class: 'dong bam' + (qua ? ' qua' : '') + (m.ds.some(x => x.cho) ? ' cho' : ''), on: () => chiTiet(v) },
+  return el('div', { class: 'dong bam' + (qua ? ' qua' : '') + (m.ds.some(x => x.cho) ? ' cho' : ''), style: mauLoai(v), on: () => chiTiet(v) },
     el('div', { class: 'gio' }, v.lichS ? [el('b', {}, hhmm(v.lichS)), el('span', {}, hhmm(v.lichE))] : el('b', { class: 'ca' }, 'Cả ngày')),
     el('div', { class: 'ray' }, el('i', { class: du && !qua ? 'co' : '' })),
-    el('div', { class: 'noi' },
-      el('h3', {}, gop ? goc(v) : v.hangMuc), v.duAn ? el('div', { class: 'da' }, v.duAn) : null,
+    el('div', { class: 'noi the' }, dauThe(v, v.duAn, gop ? 'Trực KT' : ''),
+      el('h3', {}, gop ? goc(v) : v.hangMuc),
       gop ? [oViTri(m.ds), chip(conLich(v)) ? el('div', { class: 'hang' }, chip(conLich(v))) : null]
           : el('div', { class: 'hang' }, ngHoacNhan(v), chip(conLich(v))),
       canh ? el('div', { class: 'canh' }, canh) : null));
@@ -436,17 +865,18 @@ function dongLich(m, now) {
 function veLich(ds) {
   const mo = ds.filter(v => v.trangThai !== ST.XONG).sort(theoDL);
   if (!mo.length) return rong('Không còn việc nào chưa xong.');
-  const NHOM = [['Trễ hạn', d => d !== null && d < 0, 'do'], ['Hôm nay', d => d === 0, 'do'], ['7 ngày tới', d => d > 0 && d <= 7],
-    ['Sau đó', d => d > 7], ['Chưa có hạn', d => d === null]];
+  const NHOM = [['🔥 Trễ hạn', d => d !== null && d < 0, 'do'], ['⚡ Hôm nay', d => d === 0, 'do'], ['📅 7 ngày tới', d => d > 0 && d <= 7],
+    ['🗓️ Sau đó', d => d > 7], ['💭 Chưa có hạn', d => d === null]];
   return el('div', {}, NHOM.map(([ten, f, cls]) => {
     const list = mo.filter(v => f(soNgay(v)));
     if (!list.length) return null;
-    return [el('div', { class: 'nhom ' + (cls || '') }, ten, el('small', {}, list.length + ' việc')), list.map(v => {
+    const mN = { '🔥 Trễ hạn': 'treHan', '⚡ Hôm nay': 'homNay' }[ten];
+    return [el('div', { class: 'nhom ' + (cls || '') }, mN ? meoDong(mN, 34) : null, ten, el('small', {}, list.length + ' việc')), list.map(v => {
       const d = soNgay(v), dd = v.dl ? ngay(v.dl) : null;
-      return el('div', { class: 'han bam' + (v.cho ? ' cho' : ''), on: () => chiTiet(v) },
+      return el('div', { class: 'han the bam' + (v.cho ? ' cho' : ''), style: mauLoai(v), on: () => chiTiet(v) },
         el('div', { class: 'oh' + (d !== null && d <= 0 ? ' do' : '') }, dd ? [el('b', {}, p2(dd.getDate())), el('span', {}, THU[dd.getDay()])] : el('span', {}, '—')),
-        el('div', {}, el('h3', {}, v.hangMuc),
-          el('div', { class: 'da' }, [v.duAn, v.lichS ? tenNgan(v.lichS) + ' ' + hhmm(v.lichS) : ''].filter(Boolean).join(', ')),
+        el('div', {}, dauThe(v, v.duAn), el('h3', {}, v.hangMuc),
+          v.lichS ? el('div', { class: 'da' }, 'Làm ' + tenNgan(v.lichS) + ' ' + hhmm(v.lichS)) : null,
           el('div', { class: 'hang' }, ngHoacNhan(v), chip(conHan(v)), v.chotDl ? el('span', { class: 'nhe' }, 'Hạn đã chốt') : null),
           v.canhBao ? el('div', { class: 'canh' }, v.canhBao) : null));
     })];
@@ -465,18 +895,18 @@ function veToi(ds) {
   const tick = () => SVG('<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>');
   const phu = v => [v.deadline ? 'Hạn ' + v.deadline.slice(0, 5) + (v.chotDl ? ', đã chốt' : '') : 'Chưa có hạn', v.lichS && v !== tiep ? tenNgan(v.lichS) + ' ' + hhmm(v.lichS) : ''].filter(Boolean).join(', ');
   return el('div', {},
-    tiep ? el('button', { class: 'tiep', on: () => chiTiet(tiep) }, el('div', { class: 'nho' }, 'Ca tiếp theo của bạn'),
+    tiep ? el('button', { class: 'tiep', style: mauLoai(tiep), on: () => chiTiet(tiep) }, meoDong(loaiCua(tiep).ten, 66), el('div', { class: 'dt' }, chipLoai(tiep), el('span', { class: 'nho' }, 'Ca tiếp theo của bạn')),
       el('div', { class: 'khi' }, tiep.lichS ? [el('b', {}, tenNgan(tiep.lichS) + ' ' + hhmm(tiep.lichS)), el('span', {}, 'đến ' + hhmm(tiep.lichE))]
         : [el('b', {}, tenNgan(moc(tiep))), el('span', {}, 'chưa có giờ')]),
       el('h3', {}, tiep.hangMuc), tiep.duAn ? el('div', { class: 'da' }, tiep.duAn) : null,
       chip(conLich(tiep)) ? el('div', { class: 'hang' }, chip(conLich(tiep))) : null) : null,
-    mo.length ? [el('div', { class: 'nhom' }, 'Đang làm', el('small', {}, mo.length + ' việc')), mo.map(v =>
-      el('div', { class: 'viec bam' + (v.cho ? ' cho' : ''), on: () => chiTiet(v) },
-        el('div', {}, el('h3', {}, v.hangMuc), el('div', { class: 'da' }, phu(v))),
+    mo.length ? [el('div', { class: 'nhom' }, '💪 Đang làm', el('small', {}, mo.length + ' việc')), mo.map(v =>
+      el('div', { class: 'viec the bam' + (v.cho ? ' cho' : ''), style: mauLoai(v), on: () => chiTiet(v) },
+        el('div', {}, dauThe(v, v.duAn), el('h3', {}, v.hangMuc), el('div', { class: 'da' }, phu(v))),
         v.cho ? el('span', { class: 'luu' }, el('span', { class: 'xoay' }), 'Đang lưu')
-          : el('button', { class: 'nut-xong', on: e => { e.stopPropagation(); lam('xong', v); } }, 'Xong')))] : null,
-    xong.length ? [el('div', { class: 'nhom' }, 'Xong gần đây', el('small', {}, xong.length + ' việc')), xong.map(v =>
-      el('div', { class: 'viec xong bam' + (v.cho ? ' cho' : ''), on: () => chiTiet(v) },
+          : el('button', { class: 'nut-xong', on: e => { e.stopPropagation(); lam('xong', v); } }, ic('xong', 15), 'Xong')))] : null,
+    xong.length ? [el('div', { class: 'nhom' }, meoDong('xong', 34), 'Xong gần đây', el('small', {}, xong.length + ' việc')), xong.map(v =>
+      el('div', { class: 'viec xong the bam' + (v.cho ? ' cho' : ''), on: () => chiTiet(v) },
         el('div', {}, el('h3', {}, v.hangMuc), el('div', { class: 'da' }, v.ngayXong ? 'Xong ' + v.ngayXong : 'Đã xong')),
         v.cho ? el('span', { class: 'luu' }, el('span', { class: 'xoay' }), 'Đang lưu') : el('span', { class: 'tick', 'aria-label': 'Đã xong' }, tick())))] : null);
 }
@@ -496,8 +926,8 @@ function veBang(ds) {
       el('div', { class: 'du-an' }, el('h4', {}, da), el('span', {}, vs.length + ' việc')),
       vs.map(v => {
         const d = soNgay(v), khi = v.lichS ? tenDai(v.lichS) + ', ' + hhmm(v.lichS) : v.lichNgay ? tenDai(ngay(v.lichNgay).getTime()) : 'Chưa có giờ làm';
-        return el('div', { class: 'dongb bam' + (v.cho ? ' cho' : ''), on: () => chiTiet(v) }, el('span', { class: tt[v.trangThai] || 'tt-c' }),
-          el('div', {}, el('h3', {}, v.hangMuc), el('div', { class: 'da' }, [v.trangThai !== ST.MOI ? v.nguoi : '', tab === ST.XONG ? '' : khi].filter(Boolean).join(', '))),
+        return el('div', { class: 'dongb the bam' + (v.cho ? ' cho' : ''), style: mauLoai(v), on: () => chiTiet(v) }, el('span', { class: tt[v.trangThai] || 'tt-c' }),
+          el('div', {}, dauThe(v), el('h3', {}, v.hangMuc), el('div', { class: 'da' }, [v.trangThai !== ST.MOI ? v.nguoi : '', tab === ST.XONG ? '' : khi].filter(Boolean).join(', '))),
           el('span', { class: 'hn' + (tab !== ST.XONG && d !== null && d <= 0 ? ' do' : '') }, tab === ST.XONG ? (v.ngayXong || '').slice(0, 5) : v.dl ? ddmmIso(v.dl) : '—'));
       })]));
 }
@@ -524,6 +954,29 @@ function chiTiet(v, giuNguyen) {
     tg.showConfirm(chon.value ? 'Giao việc này cho ' + chon.value + (v.nguoi ? ' (thay ' + v.nguoi + ')' : '') + '? Bot sẽ báo group.'
       : 'Gỡ ' + v.nguoi + ' khỏi việc này và mở cho cả team nhận?', ok => { if (ok) lam('giao', v, { nguoi: chon.value }); });
   };
+  // đổi dự án (mọi thành viên; việc trực đổi cả ca cùng lúc để không tách khối vị trí)
+  const dsDA = [...new Set(data.viec.map(x => x.duAn).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const chonDA = el('select', { 'aria-label': 'Chọn dự án' }, el('option', { value: '' }, 'Chọn dự án…'),
+    dsDA.map(n => el('option', { value: n }, n)), el('option', { value: '__moi__' }, '＋ Dự án mới…'));
+  chonDA.value = v.duAn || '';
+  const tenDA = el('input', { type: 'text', maxlength: '80', placeholder: 'Tên dự án mới', 'aria-label': 'Tên dự án mới', enterkeyhint: 'done' });
+  const oTen = el('div', { class: 'dat', hidden: '' }, tenDA);
+  chonDA.addEventListener('change', () => { oTen.hidden = chonDA.value !== '__moi__'; if (!oTen.hidden) tenDA.focus(); });
+  const doiDA = () => {
+    const moi = (chonDA.value === '__moi__' ? tenDA.value : chonDA.value).replace(/\s+/g, ' ').trim();
+    if (!moi) return tg.showAlert('Chọn một dự án hoặc gõ tên dự án mới.');
+    if (moi === (v.duAn || '')) return tg.showAlert('Việc đang thuộc dự án này rồi.');
+    const ds = gop ? em : [v];
+    tg.showConfirm('Chuyển ' + (ds.length > 1 ? 'cả ' + ds.length + ' vị trí trực' : 'việc này') + ' sang dự án “' + moi + '”?',
+      ok => { if (ok) lam('duan', v, { ids: ds.map(x => x.id), duAn: moi }); });
+  };
+  const hopDA = el('div', { class: 'doi-da', hidden: '' }, el('div', { class: 'dat' }, chonDA), oTen,
+    el('button', { class: 'chinh', on: doiDA }, ic('thuMuc'), 'Chuyển dự án'));
+  const dongDA = el('div', { class: 'hda' }, el('dt', {}, 'Dự án'), el('dd', {}, v.duAn || el('span', { class: 'nhe' }, 'Chưa có'),
+    v.cho ? null : el('button', { class: 'nut-doi', 'aria-expanded': 'false', on: e => {
+      hopDA.hidden = !hopDA.hidden; e.currentTarget.setAttribute('aria-expanded', String(!hopDA.hidden)); rung('chon');
+      if (!hopDA.hidden) hopDA.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } }, ic('but', 14), 'Đổi')));
   const traViec = () => tg.showConfirm('Trả việc này? Bot sẽ báo cả team là bạn không làm được và cần người thay.', ok => { if (ok) lam('tra', v); });
   const ngay0 = v.lichS ? tenDai(v.lichS) : v.lichNgay ? tenDai(ngay(v.lichNgay).getTime()) : '';
   const cl = conLich(v), d = soNgay(v);
@@ -531,13 +984,13 @@ function chiTiet(v, giuNguyen) {
   const tenNut = gop ? 'Nhận vị trí ' + vt.ten : 'Nhận việc';
   $('panel').replaceChildren(...[
     el('div', { class: 'keo', 'aria-hidden': 'true' }),
-    el('div', { class: 'loai' }, gop ? 'Trực hội trường' : v.loai || 'Việc'),
+    el('div', { class: 'loai', style: mauLoai(v) }, chipLoai(v, gop ? 'Trực hội trường' : v.loai || '')),
     el('h2', {}, gop ? goc(v) : v.hangMuc),
     v.lichS ? el('div', { class: 'khung' }, el('b', {}, hhmm(v.lichS) + '–' + hhmm(v.lichE)), el('div', {}, el('strong', {}, ngay0), conChu))
       : v.lichNgay ? el('div', { class: 'khung' }, el('b', {}, ddmmIso(v.lichNgay)), el('div', {}, el('strong', {}, ngay0), 'chưa có giờ làm')) : null,
     gop ? oViTri(em, v) : null,
     el('dl', { class: 'tt' },
-      dong('Dự án', v.duAn), dong('Người nhận', v.nguoi), dong('Trạng thái', v.trangThai),
+      dongDA, dong('Người nhận', v.nguoi), dong('Trạng thái', v.trangThai),
       dong('Hạn', v.deadline ? v.deadline + (v.chotDl ? ', đã chốt' : '') + (d !== null && d < 0 && v.trangThai !== ST.XONG ? ' (trễ ' + (-d) + ' ngày)' : '') : 'Chưa có'),
       dong('Chốt bởi', v.chotDl), dong('Thiếu người', v.canhBao, true),
       !v.lichS && !v.lichNgay ? dong('Lịch làm', v.lichLam) : null,
@@ -545,12 +998,13 @@ function chiTiet(v, giuNguyen) {
       v.links.length ? el('div', {}, el('dt', {}, 'Kết quả'), el('dd', {}, v.links.map((u, i) =>
         el('div', {}, el('a', { href: '#', on: e => { e.preventDefault(); tg.openLink(u); } }, 'Link ' + (i + 1)))))) : null,
       dong('Căn cứ', v.canCu, true), dong('Dòng gốc', v.goc, true)),
-    v.trangThai === ST.DANG && laNguoiNhan && !v.chotDl ? el('div', { class: 'dat' }, o, el('button', { on: datDL }, 'Chốt hạn')) : null,
-    data.quanLy && v.trangThai !== ST.XONG ? el('div', { class: 'dat' }, chon, el('button', { on: doiNguoi }, 'Giao')) : null,
+    hopDA,
+    v.trangThai === ST.DANG && laNguoiNhan && !v.chotDl ? el('div', { class: 'dat' }, o, el('button', { on: datDL }, ic('khoa', 16), 'Chốt hạn')) : null,
+    data.quanLy && v.trangThai !== ST.XONG ? el('div', { class: 'dat' }, chon, el('button', { on: doiNguoi }, ic('giao', 16), 'Giao')) : null,
     v.cho ? el('div', { class: 'ghi' }, 'Đang lưu lên máy chủ…')
-      : v.trangThai === ST.MOI ? el('button', { class: 'chinh', on: () => lam('nhan', v) }, tenNut)
-      : v.trangThai === ST.DANG && laNguoiNhan ? [el('button', { class: 'chinh', on: () => lam('xong', v) }, 'Xong'), el('button', { class: 'phu do', on: traViec }, 'Trả việc')]
-      : v.trangThai === ST.XONG && laNguoiNhan ? el('button', { class: 'phu', on: () => lam('mo', v) }, 'Mở lại')
+      : v.trangThai === ST.MOI ? el('button', { class: 'chinh', on: () => lam('nhan', v) }, ic('cong', 20), tenNut)
+      : v.trangThai === ST.DANG && laNguoiNhan ? [el('button', { class: 'chinh la', on: () => lam('xong', v) }, ic('xong', 20), 'Xong'), el('button', { class: 'phu do', on: traViec }, ic('tra', 17), 'Trả việc')]
+      : v.trangThai === ST.XONG && laNguoiNhan ? el('button', { class: 'phu', on: () => lam('mo', v) }, ic('mo', 17), 'Mở lại')
       : el('div', { class: 'ghi' }, 'Chỉ ' + (v.nguoi || 'người nhận') + ' đổi được trạng thái việc này.')
   ].flat().filter(c => c != null));     // trải mảng + lọc null: replaceChildren in null thành chữ "null"
   if (giuNguyen) return;
@@ -595,14 +1049,17 @@ const LAC_QUAN = {
   tra: () => ({ trangThai: ST.MOI, nguoi: '', ngayNhan: '', chotDl: '' }),
   giao: e => e.nguoi ? { trangThai: ST.DANG, nguoi: e.nguoi, ngayNhan: homNayDdMm(), chotDl: '' }
                      : { trangThai: ST.MOI, nguoi: '', ngayNhan: '', chotDl: '' },
+  duan: e => ({ duAn: e.duAn }),
   dl: e => { const [y, m, d] = e.ngay.split('-'); return { deadline: d + '/' + m + '/' + y, dl: e.ngay, chotDl: data.toi + ' · ' + gioPhut() }; },
 };
 async function lamNgay(action, v, extra) {
-  const x = data.viec.find(y => y.id === v.id);
-  if (!x) return;
-  const doi = LAC_QUAN[action](extra || {}), cu = {};
-  Object.keys(doi).forEach(k => cu[k] = x[k]);
-  Object.assign(x, doi, { cho: true });
+  const ids = (extra && extra.ids) || [v.id];                 // đổi dự án việc trực: cả ca cùng lúc
+  const xs = data.viec.filter(y => ids.indexOf(y.id) >= 0);
+  if (!xs.length) return;
+  const doi = LAC_QUAN[action](extra || {});
+  const cu = xs.map(x => Object.fromEntries(Object.keys(doi).map(k => [k, x[k]])));
+  const traLai = () => xs.forEach((x, i) => { Object.assign(x, cu[i]); delete x.cho; });
+  xs.forEach(x => Object.assign(x, doi, { cho: true }));
   dong_(); ve();
   rung('cham', 'medium');
   dangCho++; lanTai++;                                // huỷ lần tải danh sách đang dở (nếu có)
@@ -611,16 +1068,18 @@ async function lamNgay(action, v, extra) {
     do {
       if (lan) await new Promise(ok => setTimeout(ok, 2500 * lan));
       r = await api(action, Object.assign({ id: v.id }, extra || {}));
+      if (r.loi === 'ban' && !lan) chucMung('tai', 'Bot đang bận, mèo thử lại giùm nha…', 'xam');
     } while (r.loi === 'ban' && ++lan < 4);
     rung('bao', r.ok ? 'success' : 'error');
     if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
+    else if (CHUC[action]) chucMung(...CHUC[action]);
     dangCho--;
     if (r.viec && !dangCho) { nhan(r); luuDem(r); }   // còn thao tác khác đang gửi → chờ kết quả cuối cùng
-    else if (!r.ok) { Object.assign(x, cu); delete x.cho; ve(); }
-    else { delete x.cho; ve(); }
+    else if (!r.ok) { traLai(); ve(); }
+    else { xs.forEach(x => delete x.cho); ve(); }
   } catch (e) {
     dangCho--;
-    Object.assign(x, cu); delete x.cho; ve();
+    traLai(); ve();
     rung('bao', 'error');
     tg.showAlert('Không kết nối được máy chủ. “' + v.hangMuc + '” chưa được cập nhật, hãy thử lại.');
   }
@@ -633,22 +1092,25 @@ async function lam(action, v, extra) {
     const r = await api(action, Object.assign({ id: v.id }, extra || {}));
     rung('bao', r.ok ? 'success' : 'error');
     if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
+    else if (CHUC[action]) chucMung(...CHUC[action]);
     lanTai++; nhan(r); luuDem(r); dong_();
   } catch (e) { tg.showAlert('Không kết nối được máy chủ, thử lại.'); }
   panel.style.opacity = 1;
 }
 
-function thongBao(t) { $('main').replaceChildren(el('div', { class: 'msg' }, t)); }
+function thongBao(t) { $('main').replaceChildren(el('div', { class: 'msg' }, meo('khoc', 110, 'muop'), t)); }
 
 /* ── giao diện kiểu iPhone: toàn màn hình, màu theo Telegram, không vuốt nhầm đóng app ── */
 const goc0 = document.documentElement;
 function capNhatGiaoDien() {
   if (!tg) return;
-  goc0.classList.toggle('toi', tg.colorScheme === 'dark');
+  goc0.classList.add('toi');                          // chỉ dùng giao diện tối
   goc0.classList.toggle('fs', !!tg.isFullscreen);
-  try { if (ban('6.1')) { tg.setHeaderColor('bg_color'); tg.setBackgroundColor('bg_color'); } } catch (e) {}
-  try { if (ban('7.10')) tg.setBottomBarColor('bg_color'); } catch (e) {}
+  try { if (ban('6.9')) { tg.setHeaderColor('#0d1322'); tg.setBackgroundColor('#0d1322'); } else if (ban('6.1')) tg.setHeaderColor('bg_color'); } catch (e) {}
+  try { if (ban('7.10')) tg.setBottomBarColor('#0d1322'); } catch (e) {}
 }
+doiMeoTieuDe();
+$('tieuDe').addEventListener('click', () => { doiMeoTieuDe(); rung('cham', 'soft'); chucMung(KIEU_MEO, ngauNhien(CAU_MEO)); });
 if (tg) {
   tg.ready(); tg.expand();
   tg.onEvent('themeChanged', capNhatGiaoDien);
