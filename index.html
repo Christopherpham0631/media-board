@@ -201,7 +201,7 @@ function chiTiet(v) {
       dong('Bắt đầu', v.batDau), dong('Ngày nhận', v.ngayNhan), dong('Ngày xong', v.ngayXong),
       v.links.length ? [el('div', {}, 'Kết quả'), el('div', {}, v.links.map((u, i) =>
         el('div', {}, el('a', { href: '#', on: e => { e.preventDefault(); tg.openLink(u); } }, 'Link ' + (i + 1)))))] : [],
-      dong('Căn cứ', v.canCu)),
+      dong('Dòng gốc', v.goc), dong('Căn cứ', v.canCu)),
     coTheDatDL ? el('div', { class: 'datdl' }, o, el('button', { on: datDL }, '📅 Chốt deadline')) : null,
     nut.length ? el('div', { class: 'acts' }, nut.map(([t, a, c]) => el('button', { class: c || '', on: () => a !== 'tra' ? lam(a, v) :
       tg.showConfirm('Trả việc này? Bot sẽ báo cả team là bạn không hoàn thành được và cần người hỗ trợ.', ok => { if (ok) lam(a, v); }) }, t))) : null,
