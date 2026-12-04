@@ -261,7 +261,7 @@ function chiTiet(v) {
   };
   if (v.trangThai === ST.XONG && laNguoiNhan) nut.push(['↩️ Mở lại', 'mo', 'phu']);
   const dong = (k, val) => val ? [el('div', {}, k), el('div', {}, val)] : [];
-  $('panel').replaceChildren(
+  $('panel').replaceChildren(...[                      // lọc null: replaceChildren in null thành chữ "null"
     el('h3', {}, v.hangMuc), v.duAn ? el('div', { class: 'note' }, '📁 ' + v.duAn) : null,
     el('div', { style: 'margin-top:8px' }, khi(v) || el('div', { class: 'khi ngay' }, '🕐 Chưa có giờ làm')),
     el('div', { class: 'kv' },
@@ -276,7 +276,7 @@ function chiTiet(v) {
     nut.length ? el('div', { class: 'acts' }, nut.map(([t, a, c]) => el('button', { class: c || '', on: () => a !== 'tra' ? lam(a, v) :
       tg.showConfirm('Trả việc này? Bot sẽ báo cả team là bạn không hoàn thành được và cần người hỗ trợ.', ok => { if (ok) lam(a, v); }) }, t))) : null,
     v.trangThai !== ST.MOI && !laNguoiNhan ? el('div', { class: 'note' }, 'Chỉ ' + (v.nguoi || 'người nhận') + ' đổi được trạng thái việc này.') : null,
-    el('div', { class: 'acts' }, el('button', { class: 'phu', on: dong_ }, 'Đóng')));
+    el('div', { class: 'acts' }, el('button', { class: 'phu', on: dong_ }, 'Đóng'))].filter(c => c != null));
   $('sheet').classList.add('on');
   tg.BackButton.show();
 }
