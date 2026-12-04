@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Bảng việc Media</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #fff); --bg2: var(--tg-theme-secondary-bg-color, #f2f3f5);
+    --tx: var(--tg-theme-text-color, #111); --hint: var(--tg-theme-hint-color, #8a8f98);
+    --link: var(--tg-theme-link-color, #2481cc); --btn: var(--tg-theme-button-color, #2481cc);
+    --btntx: var(--tg-theme-button-text-color, #fff); --sep: rgba(127,127,127,.18);
+    --red: #e5484d; --amber: #f5a623; --green: #30a46c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg2); color: var(--tx); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 12px 8px; border-bottom: 1px solid var(--sep); }
+  h1 { font-size: 17px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+  h1 small { font-weight: 400; color: var(--hint); font-size: 13px; }
+  .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .row::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1px solid var(--sep); background: var(--bg); color: var(--tx); border-radius: 16px; padding: 5px 11px; font-size: 13px; }
+  .chip.on { background: var(--btn); color: var(--btntx); border-color: var(--btn); }
+  .chip b { font-weight: 600; margin-left: 3px; }
+  select, input[type=search] { border: 1px solid var(--sep); background: var(--bg2); color: var(--tx); border-radius: 10px; padding: 6px 9px; font-size: 14px; }
+  input[type=search] { flex: 1; min-width: 120px; }
+  .tools { margin-top: 8px; display: flex; gap: 6px; }
+  main { padding: 10px 10px 40px; }
+  .board { display: grid; gap: 10px; }
+  @media (min-width: 720px) { .board.kanban { grid-template-columns: repeat(3, 1fr); align-items: start; } }
+  .col h2, .grp { font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: var(--hint); margin: 6px 4px 6px; }
+  .card { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border-left: 4px solid transparent; }
+  .card.qua { border-left-color: var(--red); } .card.sap { border-left-color: var(--amber); } .card.xong { opacity: .7; border-left-color: var(--green); }
+  .t { font-weight: 600; }
+  .m { color: var(--hint); font-size: 13px; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  .dl.qua { color: var(--red); font-weight: 600; } .dl.sap { color: var(--amber); font-weight: 600; }
+  .empty { text-align: center; color: var(--hint); padding: 30px 10px; }
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: flex-end; z-index: 10; }
+  .sheet.on { display: flex; }
+  .panel { background: var(--bg); width: 100%; max-height: 85vh; overflow: auto; border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .panel h3 { margin: 0 0 4px; font-size: 18px; }
+  .kv { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; margin: 12px 0; font-size: 14px; }
+  .kv div:nth-child(odd) { color: var(--hint); }
+  .kv a { color: var(--link); word-break: break-all; }
+  .acts { display: flex; gap: 8px; margin-top: 8px; }
+  .acts button { flex: 1; border: 0; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 600; background: var(--btn); color: var(--btntx); }
+  .acts button.phu { background: var(--bg2); color: var(--tx); }
+  .note { color: var(--hint); font-size: 13px; margin-top: 8px; }
+  .msg { margin: 30px 16px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📋 Bảng việc Media <small id="toi"></small></h1>
+  <div class="row" id="views"></div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Tìm việc…">
+    <select id="duan"><option value="">Mọi dự án</option></select>
+    <select id="nguoi"><option value="">Mọi người</option></select>
+  </div>
+</header>
+<main id="main"><div class="msg">Đang tải…</div></main>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+
+<script>
+// URL Web app của Apps Script (đuôi /exec). Không phải bí mật: mọi yêu cầu đều được Telegram ký và máy chủ kiểm tra.
+const API_URL = '__API_URL__';
+
+const tg = window.Telegram && Telegram.WebApp;
+const ST = { MOI: 'Chưa nhận', DANG: 'Đang làm', XONG: 'Xong' };
+const VIEWS = [
+  { k: 'bang', t: 'Bảng' }, { k: 'lich', t: 'Theo deadline' }, { k: 'toi', t: 'Của tôi' }
+];
+let data = { viec: [], toi: '', homNay: '' }, view = 'bang', tab = ST.MOI;
+
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => k === 'on' ? e.addEventListener('click', v) : e.setAttribute(k, v));
+  kids.flat().forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(String(c))));
+  return e;
+}
+const ngay = iso => iso ? new Date(iso + 'T00:00:00') : null;
+const soNgay = v => v.dl && data.homNay ? Math.round((ngay(v.dl) - ngay(data.homNay)) / 86400000) : null;
+const muc = v => { const d = soNgay(v); return v.trangThai === ST.XONG ? 'xong' : d === null ? '' : d < 0 ? 'qua' : d <= 2 ? 'sap' : ''; };
+
+async function api(action, extra) {
+  const res = await fetch(API_URL + '?api=1', { method: 'POST', body: JSON.stringify(Object.assign({ initData: tg ? tg.initData : '', action }, extra || {})) });
+  return res.json();
+}
+
+async function tai() {
+  if (API_URL.indexOf('__') === 0) return thongBao('Bảng việc chưa được cấu hình địa chỉ máy chủ.');
+  if (!tg || !tg.initData) return thongBao('Hãy mở Bảng việc từ nút trong group MEDIA OFFICIAL trên Telegram.');
+  try { nhan(await api('list')); } catch (e) { thongBao('Không kết nối được máy chủ. Kéo xuống hoặc mở lại để thử lại.'); }
+}
+
+function nhan(r) {
+  if (!r.ok && !r.viec) return thongBao(r.msg || 'Lỗi.');
+  data = r;
+  $('toi').textContent = r.toi ? 'Bạn: ' + r.toi : '';
+  const da = [...new Set(r.viec.map(v => v.duAn).filter(Boolean))].sort();
+  dienSelect($('duan'), 'Mọi dự án', da);
+  dienSelect($('nguoi'), 'Mọi người', r.thanhVien || []);
+  ve();
+}
+
+function dienSelect(s, nhan0, ds) {
+  const cu = s.value; s.replaceChildren(el('option', { value: '' }, nhan0), ...ds.map(x => el('option', { value: x }, x)));
+  s.value = ds.indexOf(cu) >= 0 ? cu : '';
+}
+
+function loc() {
+  const q = $('q').value.trim().toLowerCase(), da = $('duan').value, ng = $('nguoi').value;
+  return data.viec.filter(v => (!da || v.duAn === da) && (!ng || v.nguoi === ng) &&
+    (!q || (v.hangMuc + ' ' + v.duAn).toLowerCase().indexOf(q) >= 0) &&
+    (view !== 'toi' || v.nguoi === data.toi));
+}
+const theoDL = (a, b) => (a.dl || '9999') < (b.dl || '9999') ? -1 : (a.dl || '9999') > (b.dl || '9999') ? 1 : 0;
+
+function ve() {
+  $('views').replaceChildren(...VIEWS.map(x => el('button', { class: 'chip' + (view === x.k ? ' on' : ''), on: () => { view = x.k; ve(); } }, x.t)));
+  const ds = loc(), main = $('main');
+  if (view === 'lich') return main.replaceChildren(veLich(ds));
+  const cot = [ST.MOI, ST.DANG, ST.XONG];
+  const dem = Object.fromEntries(cot.map(c => [c, ds.filter(v => v.trangThai === c).length]));
+  const wide = window.innerWidth >= 720;
+  const tabs = el('div', { class: 'row', style: 'margin-bottom:8px' }, ...cot.map(c =>
+    el('button', { class: 'chip' + (tab === c ? ' on' : ''), on: () => { tab = c; ve(); } }, c, el('b', {}, dem[c]))));
+  const veCot = c => {
+    const list = ds.filter(v => v.trangThai === c).sort(c === ST.XONG ? (a, b) => (b.ngayXong || '').localeCompare(a.ngayXong || '') : theoDL);
+    return el('section', { class: 'col' }, wide ? el('h2', {}, c + ' · ' + list.length) : null,
+      list.length ? list.map(the) : el('div', { class: 'empty' }, 'Không có việc'));
+  };
+  main.replaceChildren(wide ? el('div', { class: 'board kanban' }, cot.map(veCot)) : el('div', {}, tabs, veCot(tab)));
+}
+
+function veLich(ds) {
+  const mo = ds.filter(v => v.trangThai !== ST.XONG).sort(theoDL), nhom = new Map();
+  const thu = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  mo.forEach(v => {
+    const d = soNgay(v);
+    const k = d === null ? 'Chưa có deadline' : d < 0 ? '🔴 Quá hạn' : (d === 0 ? 'Hôm nay · ' : d === 1 ? 'Ngày mai · ' : '') + thu[ngay(v.dl).getDay()] + ', ' + v.deadline;
+    if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push(v);
+  });
+  if (!mo.length) return el('div', { class: 'empty' }, '🎉 Không còn việc nào chưa xong');
+  const keys = [...nhom.keys()].sort((a, b) => (a[0] === '🔴' ? -1 : b[0] === '🔴' ? 1 : a === 'Chưa có deadline' ? 1 : b === 'Chưa có deadline' ? -1 : 0));
+  return el('div', {}, keys.map(k => [el('div', { class: 'grp' }, k), nhom.get(k).map(the)]));
+}
+
+function the(v) {
+  const m = muc(v);
+  return el('div', { class: 'card ' + m, on: () => chiTiet(v) },
+    el('div', { class: 't' }, v.hangMuc),
+    el('div', { class: 'm' },
+      v.duAn ? el('span', {}, '📁 ' + v.duAn) : null,
+      el('span', { class: 'dl ' + m }, '⏰ ' + (v.deadline || 'chưa có DL')),
+      el('span', {}, v.trangThai === ST.MOI ? '⬜ chưa nhận' : '👤 ' + v.nguoi),
+      v.links.length ? el('span', {}, '🔗 ' + v.links.length) : null));
+}
+
+function chiTiet(v) {
+  const toi = data.toi, laNguoiNhan = v.nguoi === toi, nut = [];
+  if (v.trangThai === ST.MOI) nut.push(['🙋 Nhận việc', 'nhan']);
+  if (v.trangThai === ST.DANG && laNguoiNhan) nut.push(['✅ Xong', 'xong'], ['↩️ Trả việc', 'tra', 'phu']);
+  if (v.trangThai === ST.XONG && laNguoiNhan) nut.push(['↩️ Mở lại', 'mo', 'phu']);
+  const dong = (k, val) => val ? [el('div', {}, k), el('div', {}, val)] : [];
+  $('panel').replaceChildren(
+    el('h3', {}, v.hangMuc), v.duAn ? el('div', { class: 'note' }, '📁 ' + v.duAn) : null,
+    el('div', { class: 'kv' },
+      dong('Trạng thái', v.trangThai), dong('Người nhận', v.nguoi), dong('Deadline', v.deadline || 'chưa có'),
+      dong('Bắt đầu', v.batDau), dong('Ngày nhận', v.ngayNhan), dong('Ngày xong', v.ngayXong),
+      v.links.length ? [el('div', {}, 'Kết quả'), el('div', {}, v.links.map((u, i) =>
+        el('div', {}, el('a', { href: '#', on: e => { e.preventDefault(); tg.openLink(u); } }, 'Link ' + (i + 1)))))] : [],
+      dong('Căn cứ', v.canCu)),
+    nut.length ? el('div', { class: 'acts' }, nut.map(([t, a, c]) => el('button', { class: c || '', on: () => lam(a, v) }, t))) : null,
+    v.trangThai !== ST.MOI && !laNguoiNhan ? el('div', { class: 'note' }, 'Chỉ ' + (v.nguoi || 'người nhận') + ' đổi được trạng thái việc này.') : null,
+    el('div', { class: 'acts' }, el('button', { class: 'phu', on: dong_ }, 'Đóng')));
+  $('sheet').classList.add('on');
+  tg.BackButton.show();
+}
+function dong_() { $('sheet').classList.remove('on'); tg.BackButton.hide(); }
+
+async function lam(action, v) {
+  const panel = $('panel'); panel.style.opacity = .5;
+  try {
+    const r = await api(action, { id: v.id });
+    tg.HapticFeedback.notificationOccurred(r.ok ? 'success' : 'error');
+    if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
+    nhan(r); dong_();
+  } catch (e) { tg.showAlert('Không kết nối được máy chủ, thử lại.'); }
+  panel.style.opacity = 1;
+}
+
+function thongBao(t) { $('main').replaceChildren(el('div', { class: 'msg' }, t)); }
+
+if (tg) {
+  tg.ready(); tg.expand();
+  tg.BackButton.onClick(dong_);
+}
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') dong_(); });
+['q', 'duan', 'nguoi'].forEach(id => $(id).addEventListener('input', ve));
+window.addEventListener('resize', ve);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tai(); });
+tai();
+</script>
+</body>
+</html>
