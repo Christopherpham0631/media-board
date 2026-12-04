@@ -311,22 +311,27 @@ function dong_() { $('sheet').classList.remove('on'); tg.BackButton.hide(); }
 /* Thao tác "lạc quan": Nhận / Xong / Mở lại đổi ngay trên màn hình, gửi máy chủ ở nền.
  * Máy chủ từ chối → lấy theo danh sách máy chủ trả về + báo lý do. Mất mạng → trả việc về như cũ. */
 const homNayDdMm = () => { const p = (data.homNay || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; };
+const gioPhut = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
 const LAC_QUAN = {
   nhan: () => ({ trangThai: ST.DANG, nguoi: data.toi, ngayNhan: homNayDdMm() }),
   xong: () => ({ trangThai: ST.XONG, ngayXong: homNayDdMm() }),
   mo: () => ({ trangThai: ST.DANG, ngayXong: '' }),
+  tra: () => ({ trangThai: ST.MOI, nguoi: '', ngayNhan: '', chotDl: '' }),
+  giao: e => e.nguoi ? { trangThai: ST.DANG, nguoi: e.nguoi, ngayNhan: homNayDdMm(), chotDl: '' }
+                     : { trangThai: ST.MOI, nguoi: '', ngayNhan: '', chotDl: '' },
+  dl: e => { const [y, m, d] = e.ngay.split('-'); return { deadline: d + '/' + m + '/' + y, dl: e.ngay, chotDl: data.toi + ' · ' + gioPhut() }; },
 };
-async function lamNgay(action, v) {
+async function lamNgay(action, v, extra) {
   const x = data.viec.find(y => y.id === v.id);
   if (!x) return;
-  const doi = LAC_QUAN[action](), cu = {};
+  const doi = LAC_QUAN[action](extra || {}), cu = {};
   Object.keys(doi).forEach(k => cu[k] = x[k]);
   Object.assign(x, doi, { cho: true });
   dong_(); ve();
   tg.HapticFeedback.impactOccurred('light');
   dangCho++; lanTai++;                                // huỷ lần tải danh sách đang dở (nếu có)
   try {
-    const r = await api(action, { id: v.id });
+    const r = await api(action, Object.assign({ id: v.id }, extra || {}));
     tg.HapticFeedback.notificationOccurred(r.ok ? 'success' : 'error');
     if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
     dangCho--;
@@ -342,7 +347,7 @@ async function lamNgay(action, v) {
 }
 
 async function lam(action, v, extra) {
-  if (LAC_QUAN[action] && !extra) return lamNgay(action, v);
+  if (LAC_QUAN[action]) return lamNgay(action, v, extra);
   const panel = $('panel'); panel.style.opacity = .5;
   try {
     const r = await api(action, Object.assign({ id: v.id }, extra || {}));
