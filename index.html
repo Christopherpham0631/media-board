@@ -74,6 +74,9 @@
   .datdl input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--sep); background: var(--bg2); color: var(--tx); font-size: 15px; }
   .datdl button { border: 0; border-radius: 10px; padding: 11px 14px; font-weight: 600; background: var(--btn); color: var(--btntx); }
   .msg { margin: 30px 16px; text-align: center; }
+  #toi .tai { opacity: .6; animation: nhay 1s ease-in-out infinite alternate; }
+  @keyframes nhay { from { opacity: .25; } to { opacity: .8; } }
+  .card.cho { opacity: .7; }
 </style>
 </head>
 <body>
@@ -118,10 +121,33 @@ async function api(action, extra) {
   return res.json();
 }
 
+/* Bộ nhớ đệm trên máy: mở app hiện ngay danh sách lần trước, tải bản mới ở nền rồi thay vào. Lưu theo tài khoản Telegram. */
+const KHOA_DEM = 'mb_ds_v1_' + ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || '');
+function luuDem(r) { try { if (r && r.viec) localStorage.setItem(KHOA_DEM, JSON.stringify(r)); } catch (e) {} }
+function docDem() { try { return JSON.parse(localStorage.getItem(KHOA_DEM) || 'null'); } catch (e) { return null; } }
+let dangCho = 0;            // số thao tác đang gửi ở nền — lúc này không để lần tải danh sách ghi đè trạng thái vừa đổi
+let lanTai = 0;
+
+function dangTai(on) {
+  const t = $('toi'); let c = t.querySelector('.tai');
+  if (on && !c) t.append(c = el('span', { class: 'tai' }, ' · ⟳ đang cập nhật'));
+  if (!on && c) c.remove();
+}
+
 async function tai() {
   if (API_URL.indexOf('__') === 0) return thongBao('Bảng việc chưa được cấu hình địa chỉ máy chủ.');
   if (!tg || !tg.initData) return thongBao('Hãy mở Bảng việc từ nút trong group MEDIA OFFICIAL trên Telegram.');
-  try { nhan(await api('list')); } catch (e) { thongBao('Không kết nối được máy chủ. Kéo xuống hoặc mở lại để thử lại.'); }
+  if (!data.viec.length) { const d = docDem(); if (d) nhan(d); }
+  const so = ++lanTai;
+  dangTai(true);
+  try {
+    const r = await api('list');
+    if (so !== lanTai || dangCho) return;    // đã có lần tải mới hơn / đang có thao tác ở nền → bỏ kết quả này
+    nhan(r); luuDem(r);
+  } catch (e) {
+    if (!data.viec.length) thongBao('Không kết nối được máy chủ. Kéo xuống hoặc mở lại để thử lại.');
+    else tg.showAlert('Chưa tải được bản mới — đang hiện danh sách lần trước.');
+  } finally { if (so === lanTai) dangTai(false); }
 }
 
 function nhan(r) {
@@ -225,7 +251,7 @@ function veLich(ds) {
 
 function the(v) {
   const m = muc(v);
-  return el('div', { class: 'card ' + m + (v.canhBao ? ' canh' : ''), on: () => chiTiet(v) },
+  return el('div', { class: 'card ' + m + (v.canhBao ? ' canh' : '') + (v.cho ? ' cho' : ''), on: () => chiTiet(v) },
     khi(v),
     el('div', { class: 't' }, (v.loai && /trực/i.test(v.loai) ? '🎛 ' : '') + v.hangMuc),
     el('div', { class: 'm' },
@@ -282,13 +308,47 @@ function chiTiet(v) {
 }
 function dong_() { $('sheet').classList.remove('on'); tg.BackButton.hide(); }
 
+/* Thao tác "lạc quan": Nhận / Xong / Mở lại đổi ngay trên màn hình, gửi máy chủ ở nền.
+ * Máy chủ từ chối → lấy theo danh sách máy chủ trả về + báo lý do. Mất mạng → trả việc về như cũ. */
+const homNayDdMm = () => { const p = (data.homNay || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; };
+const LAC_QUAN = {
+  nhan: () => ({ trangThai: ST.DANG, nguoi: data.toi, ngayNhan: homNayDdMm() }),
+  xong: () => ({ trangThai: ST.XONG, ngayXong: homNayDdMm() }),
+  mo: () => ({ trangThai: ST.DANG, ngayXong: '' }),
+};
+async function lamNgay(action, v) {
+  const x = data.viec.find(y => y.id === v.id);
+  if (!x) return;
+  const doi = LAC_QUAN[action](), cu = {};
+  Object.keys(doi).forEach(k => cu[k] = x[k]);
+  Object.assign(x, doi, { cho: true });
+  dong_(); ve();
+  tg.HapticFeedback.impactOccurred('light');
+  dangCho++; lanTai++;                                // huỷ lần tải danh sách đang dở (nếu có)
+  try {
+    const r = await api(action, { id: v.id });
+    tg.HapticFeedback.notificationOccurred(r.ok ? 'success' : 'error');
+    if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
+    dangCho--;
+    if (r.viec && !dangCho) { nhan(r); luuDem(r); }   // còn thao tác khác đang gửi → chờ kết quả cuối cùng
+    else if (!r.ok) { Object.assign(x, cu); delete x.cho; ve(); }
+    else { delete x.cho; ve(); }
+  } catch (e) {
+    dangCho--;
+    Object.assign(x, cu); delete x.cho; ve();
+    tg.HapticFeedback.notificationOccurred('error');
+    tg.showAlert('Không kết nối được máy chủ — "' + v.hangMuc + '" CHƯA được cập nhật. Thử lại.');
+  }
+}
+
 async function lam(action, v, extra) {
+  if (LAC_QUAN[action] && !extra) return lamNgay(action, v);
   const panel = $('panel'); panel.style.opacity = .5;
   try {
     const r = await api(action, Object.assign({ id: v.id }, extra || {}));
     tg.HapticFeedback.notificationOccurred(r.ok ? 'success' : 'error');
     if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.'); else if (action === 'dl' || action === 'tra' || action === 'giao') tg.showAlert(r.msg);
-    nhan(r); dong_();
+    lanTai++; nhan(r); luuDem(r); dong_();
   } catch (e) { tg.showAlert('Không kết nối được máy chủ, thử lại.'); }
   panel.style.opacity = 1;
 }
