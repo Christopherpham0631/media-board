@@ -331,7 +331,11 @@ async function lamNgay(action, v, extra) {
   tg.HapticFeedback.impactOccurred('light');
   dangCho++; lanTai++;                                // huỷ lần tải danh sách đang dở (nếu có)
   try {
-    const r = await api(action, Object.assign({ id: v.id }, extra || {}));
+    let r, lan = 0;                                   // bot đang bận (loi 'ban') → tự thử lại tối đa 3 lần, giữ nguyên màn hình
+    do {
+      if (lan) await new Promise(ok => setTimeout(ok, 2500 * lan));
+      r = await api(action, Object.assign({ id: v.id }, extra || {}));
+    } while (r.loi === 'ban' && ++lan < 4);
     tg.HapticFeedback.notificationOccurred(r.ok ? 'success' : 'error');
     if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
     dangCho--;
