@@ -60,6 +60,7 @@
   .acts button.phu { background: var(--bg2); color: var(--tx); }
   .note { color: var(--hint); font-size: 13px; margin-top: 8px; }
   .datdl { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .datdl select { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--sep); background: var(--bg2); color: var(--tx); font-size: 15px; }
   .datdl input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--sep); background: var(--bg2); color: var(--tx); font-size: 15px; }
   .datdl button { border: 0; border-radius: 10px; padding: 11px 14px; font-weight: 600; background: var(--btn); color: var(--btntx); }
   .msg { margin: 30px 16px; text-align: center; }
@@ -184,6 +185,15 @@ function chiTiet(v) {
   if (v.trangThai === ST.MOI) nut.push(['🙋 Nhận việc', 'nhan']);
   if (v.trangThai === ST.DANG && laNguoiNhan) nut.push(['✅ Xong', 'xong'], ['🆘 Trả việc', 'tra', 'phu']);
   const coTheDatDL = v.trangThai === ST.DANG && laNguoiNhan && !v.chotDl;
+  const giao = data.quanLy && v.trangThai !== ST.XONG;          // chỉ quản lý (Đức) thấy
+  const chon = el('select', {}, [el('option', { value: '' }, '— Không ai (mở cho team nhận) —')]
+    .concat((data.thanhVien || []).map(n => el('option', { value: n }, n))));
+  chon.value = v.nguoi || '';
+  const doiNguoi = () => {
+    if ((chon.value || '') === (v.nguoi || '')) return tg.showAlert('Chọn người khác với người đang nhận.');
+    tg.showConfirm(chon.value ? 'Giao việc này cho ' + chon.value + (v.nguoi ? ' (thay ' + v.nguoi + ')' : '') + '? Bot sẽ báo group.'
+      : 'Gỡ ' + v.nguoi + ' khỏi việc này và mở cho cả team nhận?', ok => { if (ok) lam('giao', v, { nguoi: chon.value }); });
+  };
   const o = el('input', { type: 'date', min: data.homNay || '', value: v.dl || '' });
   const datDL = () => {
     if (!o.value) return tg.showAlert('Chọn ngày trên lịch trước.');
@@ -203,6 +213,7 @@ function chiTiet(v) {
         el('div', {}, el('a', { href: '#', on: e => { e.preventDefault(); tg.openLink(u); } }, 'Link ' + (i + 1)))))] : [],
       dong('Dòng gốc', v.goc), dong('Căn cứ', v.canCu)),
     coTheDatDL ? el('div', { class: 'datdl' }, o, el('button', { on: datDL }, '📅 Chốt deadline')) : null,
+    giao ? el('div', { class: 'datdl' }, chon, el('button', { on: doiNguoi }, '👤 Giao')) : null,
     nut.length ? el('div', { class: 'acts' }, nut.map(([t, a, c]) => el('button', { class: c || '', on: () => a !== 'tra' ? lam(a, v) :
       tg.showConfirm('Trả việc này? Bot sẽ báo cả team là bạn không hoàn thành được và cần người hỗ trợ.', ok => { if (ok) lam(a, v); }) }, t))) : null,
     v.trangThai !== ST.MOI && !laNguoiNhan ? el('div', { class: 'note' }, 'Chỉ ' + (v.nguoi || 'người nhận') + ' đổi được trạng thái việc này.') : null,
@@ -217,7 +228,7 @@ async function lam(action, v, extra) {
   try {
     const r = await api(action, Object.assign({ id: v.id }, extra || {}));
     tg.HapticFeedback.notificationOccurred(r.ok ? 'success' : 'error');
-    if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.'); else if (action === 'dl' || action === 'tra') tg.showAlert(r.msg);
+    if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.'); else if (action === 'dl' || action === 'tra' || action === 'giao') tg.showAlert(r.msg);
     nhan(r); dong_();
   } catch (e) { tg.showAlert('Không kết nối được máy chủ, thử lại.'); }
   panel.style.opacity = 1;
