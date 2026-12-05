@@ -86,6 +86,8 @@
   .canh { margin-top: 8px; font-size: 13.5px; color: var(--tally); font-weight: 500; }
   .luu { font-size: 14px; color: var(--hint); display: inline-flex; align-items: center; gap: 7px; }
   .cho { opacity: .62; }
+  .the, .tq-da, .tq-ng, .tq-tre { transition: opacity .2s; }
+  .han.the, .viec.the, .dongb.the, .tq-da { content-visibility: auto; contain-intrinsic-size: auto 110px; }
   .nhom { padding: 18px 16px 4px; font: 700 23px/1.05 var(--so); display: flex; align-items: baseline; gap: 8px; letter-spacing: .1px; }
   .nhom small { font: 400 14px -apple-system, system-ui, sans-serif; color: var(--hint); letter-spacing: -.2px; }
   .nhom.do { color: var(--tally); }
@@ -440,12 +442,63 @@
   @media (prefers-reduced-motion: reduce) { .chuc { transition: opacity .2s; } .chuc .meo { animation: none; } }
 
   @media (prefers-reduced-motion: reduce) { .panel, .sheet { transition: none; } .xoay { animation-duration: 2.4s; } }
+  /* ══ 05/12m — Mượt + Liquid glass ══
+     Kính chỉ dùng cho lớp NỔI (thanh tab, bảng chi tiết, thông báo): ít lớp blur → cuộn vẫn 60fps.
+     Thẻ trong danh sách giữ nền đặc (dễ đọc, không tốn GPU), chỉ thêm ánh phản quang nhẹ ở ô số & thẻ "Ca tiếp theo". */
+  :where(button, .bam) { touch-action: manipulation; transition: transform .16s cubic-bezier(.2,.8,.2,1), opacity .16s; }
+  :where(button, .bam):active { transform: scale(.96); }
+  :where(.dong.bam, .the, .tq-da, .tq-tre, .tq-ng, .tiep, .tq-so button):active { transform: scale(.985); }
+  .tq-tre .phai .ng { display: flex; }
+  .th-chip { position: relative; scroll-snap-type: x proximity; }
+  .th-chip button { scroll-snap-align: center; }
+  main.vao { animation: vao .22s cubic-bezier(.2,.8,.2,1); }
+  @keyframes vao { from { opacity: 0; transform: translateY(8px); } }
+
+  html.toi { --kinh: rgba(22,30,49,.62); --kinh-dam: rgba(22,30,49,.8);
+    --kinh-vien: linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.05) 38%, rgba(255,255,255,0) 60%, rgba(123,151,220,.28));
+    --kinh-sang: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.28); }
+  .vien-kinh::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--kinh-vien);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  html.toi header { background: linear-gradient(to bottom, rgba(13,19,34,.86), rgba(13,19,34,.62));
+    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
+  html.toi .chuyen { position: relative; border-radius: 20px; padding: 4px; background: rgba(255,255,255,.055);
+    box-shadow: var(--kinh-sang), 0 10px 28px rgba(0,0,0,.32); }
+  html.toi .chuyen button { border-radius: 16px; }
+  html.toi .chuyen button.on { background: linear-gradient(180deg, rgba(123,151,220,.5), rgba(19,66,124,.82) 70%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(0,0,0,.25), 0 6px 18px rgba(19,66,124,.6); }
+  html.toi .tim label, html.toi .hang-loc select { background: rgba(255,255,255,.06); box-shadow: var(--kinh-sang); }
+  html.toi .panel { position: relative; background: var(--kinh-dam); -webkit-backdrop-filter: blur(32px) saturate(170%); backdrop-filter: blur(32px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 -12px 40px rgba(0,0,0,.45); }
+  html.toi .panel .tt { background: rgba(255,255,255,.045); }
+  html.toi .chuc { background: var(--kinh); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: var(--kinh-sang), 0 12px 32px rgba(0,0,0,.45); }
+  html.toi .tiep::after, html.toi .tq-so button::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,0) 42%); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+  html.toi .tq-so button { position: relative; }
+  /* máy yếu (Android ít RAM/nhân) hoặc người dùng tắt hiệu ứng: bỏ blur, dùng nền đặc */
+  html.nhe header, html.nhe .panel, html.nhe .chuc { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.nhe header { background: #0d1322; } html.nhe .panel { background: var(--sheet); } html.nhe .chuc { background: #232c44; }
+  @media (prefers-reduced-transparency: reduce) { html.toi header { background: #0d1322; } html.toi .panel { background: var(--sheet); } }
+  @media (prefers-reduced-motion: reduce) { main.vao { animation: none; } :where(button, .bam):active { transform: none; } }
+  /* ══ Chuyển động gradient — rất nhẹ ══
+     Chỉ ở lớp nền: màu loang (xanh/hồng/cam Coloro, độ đậm ~10%) trôi chậm 48–60s, chỉ dịch chuyển (GPU, không vẽ lại).
+     Thẻ, nút, chữ đứng yên. Tắt khi máy yếu / người dùng giảm chuyển động. */
+  .nen-dong { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .nen-dong i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; will-change: transform; opacity: .11; }
+  .nen-dong i:nth-child(1) { left: -35vmax; top: -30vmax; background: radial-gradient(closest-side, #2b62b8, transparent); animation: troi1 48s ease-in-out infinite alternate; }
+  .nen-dong i:nth-child(2) { right: -40vmax; top: 20vh; background: radial-gradient(closest-side, var(--c-pink, #d3a7c2), transparent); opacity: .07; animation: troi2 60s ease-in-out infinite alternate; }
+  .nen-dong i:nth-child(3) { left: -20vmax; bottom: -45vmax; background: radial-gradient(closest-side, var(--c-orange, #be7764), transparent); opacity: .06; animation: troi1 54s ease-in-out -20s infinite alternate-reverse; }
+  @keyframes troi1 { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
+  @keyframes troi2 { to { transform: translate(-16vmax, 10vmax) scale(.9); } }
+  main { position: relative; z-index: 1; }
+  html.nhe .nen-dong { display: none; }
+  @media (prefers-reduced-motion: reduce) { .nen-dong i { animation: none; } }
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <div class="thanh-tg" id="tieuDe">Việc Media</div>
-  <div class="chuyen" id="views" role="tablist"></div>
+  <div class="chuyen vien-kinh" id="views" role="tablist"></div>
   <div class="tim">
     <label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
       <input type="search" id="q" placeholder="Tìm việc hoặc dự án" aria-label="Tìm việc hoặc dự án"></label>
@@ -457,8 +510,9 @@
     <select id="nguoi" aria-label="Người nhận"><option value="">Mọi người</option></select>
   </div>
 </div></header>
+<div class="nen-dong" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="main" class="wrap"><div class="msg">Đang tải… 🐾</div></main>
-<div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="sheet" id="sheet"><div class="panel vien-kinh" id="panel" role="dialog" aria-modal="true"></div></div>
 
 <script>
 // URL Web app của Apps Script (đuôi /exec). Không phải bí mật: mọi yêu cầu đều được Telegram ký và máy chủ kiểm tra.
@@ -533,6 +587,7 @@ function dienSelect(s, nhan0, ds) {
 }
 
 function khop(v) {
+  if (v.trangThai === 'Bỏ qua') return false;
   const q = $('q').value.trim().toLowerCase(), da = $('duan').value, ng = $('nguoi').value;
   return (!da || v.duAn === da) && (!ng || v.nguoi === ng) &&
     (!q || (v.hangMuc + ' ' + v.duAn + ' ' + (v.diaDiem || '')).toLowerCase().indexOf(q) >= 0) &&
@@ -823,16 +878,21 @@ const CHU_DE = {
 CHU_DE['Việc'] = CHU_DE.Chụp.concat(CHU_DE.Quay);
 const MEO_DONG = new Set();
 const _thay = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => e.target._hien = e.isIntersecting)) : null;
+const MEO_NHO = new Map();
+let _oMeo = 0;                                         // đếm vị trí mèo trong 1 lần vẽ (ve() đặt lại 0)
 function meoDong(chuDe, n, long) {
   const ds = CHU_DE[chuDe] || CHU_DE.tatCa, o = el('span', { class: 'meo-o' });
-  Object.assign(o, { _ds: ds, _i: Math.floor(Math.random() * ds.length), _n: n, _long: long, _han: Date.now() + 6000 + Math.random() * 4000, _hien: !_thay });
-  o.append(meo(ds[o._i], n, long || ngauNhien(TEN_LONG)));
+  const khoa = view + '|' + chuDe + '|' + n + '|' + (_oMeo++), nho = MEO_NHO.get(khoa) || { i: Math.floor(Math.random() * ds.length), long: long || ngauNhien(TEN_LONG) };
+  MEO_NHO.set(khoa, nho);
+  Object.assign(o, { _ds: ds, _i: nho.i, _n: n, _long: nho.long, _nho: nho, _han: Date.now() + 6000 + Math.random() * 4000, _hien: !_thay });
+  o.append(meo(ds[o._i], n, nho.long));
   if (_thay) _thay.observe(o);
   MEO_DONG.add(o);
   return o;
 }
 function thayMeo(o) {
   o._i = (o._i + 1) % o._ds.length;
+  if (o._nho) o._nho.i = o._i;
   o.replaceChildren(meo(o._ds[o._i], o._n, o._long || ngauNhien(TEN_LONG)));
   o.classList.remove('nhun'); void o.offsetWidth; o.classList.add('nhun');
   o._han = Date.now() + 6000 + Math.random() * 4000;
@@ -856,7 +916,7 @@ const CHUC = {
   xong: [['quay', 'tim', 'ngau', 'cuoiLan', 'sinhNhat', 'luongVe'], 'Xong rồi! Quẩy thôi 🎉'], nhan: [['ngau', 'blep', 'chup', 'nhay', 'vayTay', 'idol'], 'Nhận rồi nha, chiến thôi 😼'],
   duan: [['hihi', 'nhay', 'yTuong'], 'Đã chuyển dự án ✨'], mo: [['tim', 'ngo', 'huh'], 'Mở lại rồi đó'], tra: [['khoc', 'coTrang'], 'Đã trả việc, team sẽ hỗ trợ 🥺'],
   giao: ['vuong', 'Sếp giao việc rồi nha 👑'], dl: [['ngau', 'cau'], 'Chốt hạn rồi, không lùi nữa 🔒'],
-  diadiem: [['nhay', 'yTuong', 'theMedia'], 'Đã lưu địa điểm 📍'], themvt: ['vuong', 'Đã thêm vai trò, team vào nhận nha 👑'], bo: [['ngu', 'off'], 'Đã bỏ việc'] };
+  diadiem: [['nhay', 'yTuong', 'theMedia'], 'Đã lưu địa điểm 📍'], thamgia: [['ngau', 'vayTay', 'idol'], 'Đã tham gia, cùng chiến nào 🙌'], themvt: ['vuong', 'Đã thêm vai trò, team vào nhận nha 👑'], bo: [['ngu', 'off'], 'Đã bỏ việc'] };
 // chạm vào mèo trên tiêu đề: đổi mèo + một câu ngẫu nhiên
 const CAU_MEO = ['meo meo 🐟', 'đừng chọc tui 😾', 'deadline dí rồi kìa 😿', 'ăn cá chưa?', 'chill thôi 🎧', 'tui là sếp 👑', 'nhận việc đi bạn ơi', 'đi chụp chưa 📸', 'ngủ xíu đã 💤', 'hôm nay xinh vậy 💅'];
 function doiMeoTieuDe() {
@@ -910,8 +970,9 @@ function oViTri(ds, chon) {
 
 /* ── vẽ ── */
 function ve() {
+  _oMeo = 0;
   $('views').replaceChildren(...VIEWS.map(x => el('button', { class: view === x.k ? 'on' : '', role: 'tab', 'aria-selected': String(view === x.k),
-    on: () => { if (view === x.k) return; view = x.k; rung('chon'); ve(); window.scrollTo(0, 0); } }, ic(x.k, 15), x.t)));
+    on: () => view === x.k ? window.scrollTo({ top: 0, behavior: 'smooth' }) : chuyenView(x.k) }, ic(x.k, 15), x.t)));
   const soLoc = ($('duan').value ? 1 : 0) + ($('nguoi').value ? 1 : 0);
   $('chuLoc').textContent = soLoc ? 'Lọc (' + soLoc + ')' : 'Lọc';
   const ds = loc();
@@ -924,7 +985,14 @@ function veLichLam(ds) {
   return el('div', {}, el('div', { class: 'kieu' }, nut('tuan', 'Theo ngày'), nut('thang', 'Tháng')), kieuLich === 'thang' ? veThang() : veGio(ds));
 }
 const rong = (t, nut) => el('div', { class: 'rong' }, meoDong('rong', 120), el('div', {}, t), nut ? el('button', { on: nut[1] }, nut[0]) : null);
-const sangView = k => () => { view = k; rung('chon'); ve(); window.scrollTo(0, 0); };
+const CUON_TAB = {};                                  // vị trí cuộn từng tab
+function chuyenView(k, t) {
+  CUON_TAB[view] = scrollY;
+  view = k; if (t) tab = t; rung('chon'); ve();
+  window.scrollTo(0, t ? 0 : CUON_TAB[k] || 0);
+  const m = $('main'); m.classList.remove('vao'); void m.offsetWidth; m.classList.add('vao');
+}
+const sangView = k => () => chuyenView(k);
 
 /** Lịch làm: kiểu call sheet — giờ có mặt ở cột trái, vạch đỏ là giờ hiện tại. */
 function veGio(ds) {
@@ -979,7 +1047,7 @@ function veTong(ds) {
   const dang = mo.filter(v => v.trangThai === ST.DANG), chua = mo.filter(v => v.trangThai === ST.MOI), dsTre = mo.filter(tre).sort(theoDL);
   const homNay = mo.filter(v => moc(v) !== null && cachNgay(moc(v)) === 0);
   const canh = [...new Set(mo.map(v => v.canhBao).filter(Boolean))];
-  const den = (k, t) => () => { view = k; if (t) tab = t; rung('chon'); ve(); window.scrollTo(0, 0); };
+  const den = (k, t) => () => chuyenView(k, t || tab);
   const sap = vs => vs.filter(v => v.lichS ? v.lichE > now : moc(v) !== null && cachNgay(moc(v)) >= 0).sort((a, b) => moc(a) - moc(b))[0];
   const khi = v => tenNgan(moc(v)) + (v.lichS ? ' ' + hhmm(v.lichS) : '');
   // dự án còn việc mở: trễ nhiều đứng đầu, rồi theo hạn gần nhất
@@ -1074,7 +1142,7 @@ function veThang() {
     chips.push(el('button', { class: t.getFullYear() === y && t.getMonth() === m ? 'on' : '', on: den(t.getFullYear(), t.getMonth()) }, 'thg ' + (t.getMonth() + 1)));
   }
   const hangChip = el('div', { class: 'th-chip' }, chips);
-  setTimeout(() => { const on = hangChip.querySelector('.on'); if (on) hangChip.scrollLeft = on.offsetLeft - 16; }, 0);
+  setTimeout(() => { const on = hangChip.querySelector('.on'); if (on) hangChip.scrollLeft = on.offsetLeft - (hangChip.clientWidth - on.offsetWidth) / 2; }, 0);
   const tuan = [];
   for (let w = 0; w < g.soTuan; w++) {
     const ngayI = i => new Date(g.bd.getFullYear(), g.bd.getMonth(), g.bd.getDate() + 7 * w + i);
@@ -1268,18 +1336,14 @@ function chiTiet(v, giuNguyen) {
     if (!hop.hidden) hop.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   const dongDia = el('div', { class: 'hda' }, el('dt', {}, 'Địa điểm'), el('dd', {}, v.diaDiem || el('span', { class: 'nhe' }, 'Chưa có'),
     v.cho ? null : el('button', { class: 'nut-doi', 'aria-expanded': 'false', on: moHop(hopDia) }, ic('pin', 14), v.diaDiem ? 'Đổi' : 'Thêm')));
-  // thêm vai trò vào ca / bỏ việc chưa ai nhận (chỉ quản lý)
-  const chonVt = el('select', { 'aria-label': 'Vai trò' }, ['Chụp', 'Quay', 'Trực âm thanh', 'Trực ánh sáng', 'Trực LED', 'Hậu kỳ', 'Khác'].map(n => el('option', { value: n }, n)));
-  const tenVt = el('input', { type: 'text', maxlength: '30', placeholder: 'Tên riêng (vd Flycam) — có thể bỏ trống', 'aria-label': 'Tên vai trò', enterkeyhint: 'done' });
-  const themVt = () => tg.showConfirm('Thêm vai trò ' + (tenVt.value.trim() || chonVt.value) + ' cho “' + goc(v) + '”? Bot sẽ báo group.',
-    ok => { if (ok) lam('themvt', v, { loai: chonVt.value, tenVt: tenVt.value.trim() }); });
-  const hopVt = el('div', { class: 'doi-da', hidden: '' }, el('div', { class: 'dat' }, chonVt), el('div', { class: 'dat' }, tenVt),
-    el('button', { class: 'chinh', on: themVt }, ic('cong'), 'Thêm vai trò'));
-  const quanLyCa = data.quanLy && v.trangThai !== ST.XONG && !v.cho ? [
-    el('button', { class: 'phu', 'aria-expanded': 'false', on: moHop(hopVt) }, ic('giao', 17), 'Thêm vai trò cho ca này (dự án nhiều người)'), hopVt,
-    v.trangThai === ST.MOI ? el('button', { class: 'phu do', on: () => tg.showConfirm('Bỏ “' + v.hangMuc + '”? Việc sẽ được đặt “Bỏ qua”, không ai phải nhận nữa.',
-      ok => { if (ok) lam('bo', v); }) }, ic('bo', 17), gop ? 'Bỏ vai trò này' : 'Bỏ việc này') : null] : null;
-  const traViec = () => tg.showConfirm('Trả việc này? Bot sẽ báo cả team là bạn không làm được và cần người thay.', ok => { if (ok) lam('tra', v); });
+  // bỏ việc chưa ai nhận (chỉ quản lý)
+  const quanLyCa = data.quanLy && v.trangThai === ST.MOI && !v.cho ? el('button', { class: 'phu do', on: () =>
+    tg.showConfirm('Bỏ “' + v.hangMuc + '”? Việc sẽ được đặt “Bỏ qua”, không ai phải nhận nữa.', ok => { if (ok) lam('bo', v); }) }, ic('bo', 17), gop ? 'Bỏ vai trò này' : 'Bỏ việc này') : null;
+  // Tham gia: việc có giờ làm, đã có người, mình chưa ở trong ca → 1 chạm là vào (không hỏi lại), bot báo team 1 dòng
+  const coToiTrongCa = em.some(x => x.nguoi === toi && x.trangThai !== ST.XONG);
+  const thamGiaDuoc = toi && v.trangThai === ST.DANG && !laNguoiNhan && !coToiTrongCa && (v.lichS || v.lichNgay) && !(v.lichS && v.lichE <= Date.now());
+  const roiCa = v.nguon === 'Tham gia';
+  const traViec = () => tg.showConfirm(roiCa ? 'Rời ca “' + goc(v) + '”?' : 'Trả việc này? Bot sẽ báo cả team là bạn không làm được và cần người thay.', ok => { if (ok) lam('tra', v); });
   const ngay0 = v.lichS ? tenDai(v.lichS) : v.lichNgay ? tenDai(ngay(v.lichNgay).getTime()) : '';
   const cl = conLich(v), d = soNgay(v);
   const conChu = cl ? cl[1] : v.lichS || v.lichNgay ? (cachNgay(moc(v)) > 1 ? 'còn ' + cachNgay(moc(v)) + ' ngày' : cachNgay(moc(v)) === 1 ? 'ngày mai' : '') : '';
@@ -1305,14 +1369,18 @@ function chiTiet(v, giuNguyen) {
     data.quanLy && v.trangThai !== ST.XONG ? el('div', { class: 'dat' }, chon, el('button', { on: doiNguoi }, ic('giao', 16), 'Giao')) : null,
     v.cho ? el('div', { class: 'ghi' }, 'Đang lưu lên máy chủ…')
       : v.trangThai === ST.MOI ? el('button', { class: 'chinh', on: () => lam('nhan', v) }, ic('cong', 20), tenNut)
-      : v.trangThai === ST.DANG && laNguoiNhan ? [el('button', { class: 'chinh la', on: () => lam('xong', v) }, ic('xong', 20), 'Xong'), el('button', { class: 'phu do', on: traViec }, ic('tra', 17), 'Trả việc')]
+      : v.trangThai === ST.DANG && laNguoiNhan ? [el('button', { class: 'chinh la', on: () => lam('xong', v) }, ic('xong', 20), 'Xong'), el('button', { class: 'phu do', on: traViec }, ic('tra', 17), roiCa ? 'Rời ca' : 'Trả việc')]
       : v.trangThai === ST.XONG && laNguoiNhan ? el('button', { class: 'phu', on: () => lam('mo', v) }, ic('mo', 17), 'Mở lại')
+      : thamGiaDuoc ? [el('button', { class: 'chinh', on: () => thamGia(v) }, ic('cong', 20), 'Tham gia ca này'),
+          el('div', { class: 'ghi' }, (em.filter(x => x.nguoi && x.trangThai !== ST.XONG).map(x => x.nguoi).filter((x, k, a) => a.indexOf(x) === k).join(', ') || v.nguoi) +
+            ' đang làm. Cần thêm người thì bấm Tham gia, bot sẽ báo team.')]
       : el('div', { class: 'ghi' }, 'Chỉ ' + (v.nguoi || 'người nhận') + ' đổi được trạng thái việc này.'),
     quanLyCa
   ].flat().filter(c => c != null));     // trải mảng + lọc null: replaceChildren in null thành chữ "null"
   if (giuNguyen) return;
   $('panel').scrollTop = 0;
-  $('sheet').classList.add('on');
+  const id = v.id;
+  requestAnimationFrame(() => { if (dangMo === id) $('sheet').classList.add('on'); });
   if (tg && ban('6.1')) tg.BackButton.show();
   rung('cham');
 }
@@ -1349,7 +1417,7 @@ const LAC_QUAN = {
   nhan: () => ({ trangThai: ST.DANG, nguoi: data.toi, ngayNhan: homNayDdMm() }),
   xong: () => ({ trangThai: ST.XONG, ngayXong: homNayDdMm() }),
   mo: () => ({ trangThai: ST.DANG, ngayXong: '' }),
-  tra: () => ({ trangThai: ST.MOI, nguoi: '', ngayNhan: '', chotDl: '' }),
+  tra: (e, v) => v && v.nguon === 'Tham gia' ? { trangThai: 'Bỏ qua' } : { trangThai: ST.MOI, nguoi: '', ngayNhan: '', chotDl: '' },
   giao: e => e.nguoi ? { trangThai: ST.DANG, nguoi: e.nguoi, ngayNhan: homNayDdMm(), chotDl: '' }
                      : { trangThai: ST.MOI, nguoi: '', ngayNhan: '', chotDl: '' },
   duan: e => ({ duAn: e.duAn }),
@@ -1360,11 +1428,11 @@ async function lamNgay(action, v, extra) {
   const ids = (extra && extra.ids) || [v.id];                 // đổi dự án việc trực: cả ca cùng lúc
   const xs = data.viec.filter(y => ids.indexOf(y.id) >= 0);
   if (!xs.length) return;
-  const doi = LAC_QUAN[action](extra || {});
+  const doi = LAC_QUAN[action](extra || {}, v);
   const cu = xs.map(x => Object.fromEntries(Object.keys(doi).map(k => [k, x[k]])));
   const traLai = () => xs.forEach((x, i) => { Object.assign(x, cu[i]); delete x.cho; });
   xs.forEach(x => Object.assign(x, doi, { cho: true }));
-  dong_(); ve();
+  ve(); requestAnimationFrame(dong_);                 // dựng lại danh sách khi bảng chi tiết còn che, rồi mới trượt bảng xuống → không giật
   rung('cham', 'medium');
   dangCho++; lanTai++;                                // huỷ lần tải danh sách đang dở (nếu có)
   try {
@@ -1379,7 +1447,7 @@ async function lamNgay(action, v, extra) {
     else if (r.canh) tg.showAlert(r.msg);                // quản lý dồn người: sự kiện khác cùng giờ không còn ai
     else if (CHUC[action]) chucMung(...CHUC[action]);
     dangCho--;
-    if (r.viec && !dangCho) { nhan(r); luuDem(r); }   // còn thao tác khác đang gửi → chờ kết quả cuối cùng
+    if (r.viec && !dangCho) { if (khacDS(r)) nhan(r); else { xs.forEach(x => delete x.cho); ve(); } luuDem(r); }   // còn thao tác khác đang gửi → chờ kết quả cuối cùng
     else if (!r.ok) { traLai(); ve(); }
     else { xs.forEach(x => delete x.cho); ve(); }
   } catch (e) {
@@ -1387,6 +1455,38 @@ async function lamNgay(action, v, extra) {
     traLai(); ve();
     rung('bao', 'error');
     tg.showAlert('Không kết nối được máy chủ. “' + v.hangMuc + '” chưa được cập nhật, hãy thử lại.');
+  }
+}
+
+/** So danh sách máy chủ trả về với màn hình (bỏ cờ "cho"): giống nhau → không cần dựng lại từ đầu. */
+const chuKyDS = ds => JSON.stringify(ds.map(x => { const y = Object.assign({}, x); delete y.cho; return y; }));
+const khacDS = r => chuKyDS(r.viec) !== chuKyDS(data.viec) || r.toi !== data.toi || r.quanLy !== data.quanLy;
+
+/** Tham gia ca đã có người: hiện ngay 1 ô vai trò mới tên mình (mờ), gửi máy chủ ở nền. Chỉ báo khi bị chặn / thiếu người. */
+async function thamGia(v) {
+  const motVt = new Set(anhEm(v).map(x => x.loai || '')).size === 1;
+  const tam = Object.assign({}, v, { id: 'tam' + Date.now(), hangMuc: goc(v) + ' – ' + (motVt ? viTri(v).ten : 'Hỗ trợ'), loai: motVt ? v.loai : 'Khác', nguoi: data.toi, trangThai: ST.DANG,
+    ngayNhan: homNayDdMm(), ngayXong: '', chotDl: '', links: [], canhBao: '', nguon: 'Tham gia', cho: true });
+  data.viec.push(tam);
+  ve(); requestAnimationFrame(dong_);                 // ô vai trò mới (mờ) hiện ngay trong khối của ca
+  rung('cham', 'medium');
+  dangCho++; lanTai++;
+  const bo = () => { data.viec = data.viec.filter(x => x !== tam); };
+  try {
+    let r, lan = 0;
+    do {
+      if (lan) await new Promise(ok => setTimeout(ok, 2500 * lan));
+      r = await api('thamgia', { id: v.id });
+      if (r.loi === 'ban' && !lan) chucMung('tai', 'Bot đang bận, mèo thử lại giùm nha…', 'xam');
+    } while (r.loi === 'ban' && ++lan < 4);
+    dangCho--;
+    rung('bao', r.ok ? 'success' : 'error');
+    if (!r.ok || r.canh) tg.showAlert(r.msg || 'Không tham gia được.');
+    else chucMung(...CHUC.thamgia);
+    if (r.viec && !dangCho) { nhan(r); luuDem(r); } else if (!r.ok) { bo(); ve(); }
+  } catch (e) {
+    dangCho--; bo(); ve(); rung('bao', 'error');
+    tg.showAlert('Không kết nối được máy chủ. Chưa tham gia được, hãy thử lại.');
   }
 }
 
@@ -1398,7 +1498,7 @@ async function lam(action, v, extra) {
     rung('bao', r.ok ? 'success' : 'error');
     if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
     else if (CHUC[action]) chucMung(...CHUC[action]);
-    lanTai++; nhan(r); luuDem(r); dong_();
+    if (r.viec) { lanTai++; nhan(r); luuDem(r); requestAnimationFrame(dong_); }   // máy chủ báo lỗi không kèm danh sách → giữ nguyên màn hình
   } catch (e) { tg.showAlert('Không kết nối được máy chủ, thử lại.'); }
   panel.style.opacity = 1;
 }
@@ -1428,10 +1528,15 @@ if (tg) {
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') dong_(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && dangMo) dong_(); });
 $('nutLoc').addEventListener('click', () => { $('hangLoc').classList.toggle('on'); rung('chon'); });
-['q', 'duan', 'nguoi'].forEach(id => $(id).addEventListener('input', ve));
-window.addEventListener('scroll', () => goc0.classList.toggle('cuon', scrollY > 4), { passive: true });
+let _goPhim = 0;
+$('q').addEventListener('input', () => { clearTimeout(_goPhim); _goPhim = setTimeout(ve, 140); });
+['duan', 'nguoi'].forEach(id => $(id).addEventListener('input', ve));
+let _cuonLuc = 0;
+window.addEventListener('scroll', () => { _cuonLuc = Date.now(); goc0.classList.toggle('cuon', scrollY > 4); }, { passive: true });
+// máy yếu: bỏ kính mờ (blur tốn GPU nhất)
+if ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (/Android/i.test(navigator.userAgent) && (navigator.hardwareConcurrency || 8) <= 4)) goc0.classList.add('nhe');
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tai(); });
-setInterval(() => { if (!document.hidden && !dangMo && data.viec.length) ve(); }, 60000);   // vạch "bây giờ" + "còn … phút" chạy theo giờ
+setInterval(() => { if (!document.hidden && !dangMo && data.viec.length && Date.now() - _cuonLuc > 3000 && document.activeElement !== $('q')) ve(); }, 60000);   // vạch "bây giờ" + "còn … phút" chạy theo giờ
 tai();
 </script>
 </body>
