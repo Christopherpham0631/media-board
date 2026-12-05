@@ -176,9 +176,6 @@
   .dongb + .dongb::before { left: 41px; }
   .dongb h3 { font-size: 16px; font-weight: 600; line-height: 1.3; }
   .dongb .da { font-size: 13.5px; margin-top: 1px; }
-  .tt-c { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--hint); }
-  .tt-d { width: 12px; height: 12px; border-radius: 50%; background: var(--vang); }
-  .tt-x { width: 12px; height: 12px; border-radius: 50%; background: var(--xong); }
   .hn { font: 700 19px/1 var(--so); text-align: right; white-space: nowrap; }
   .hn.do { color: var(--tally); }
 
@@ -277,7 +274,6 @@
   .dem-tt button.on b, .dem-tt button.on span { color: #fff; }
   .du-an h4 { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; }
   .du-an h4::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--grad); flex: none; }
-  .tt-c { border-color: #ff4fa3; }
 
   /* Chi tiết */
   .panel .loai { margin-bottom: 4px; }
@@ -328,7 +324,6 @@
   html.toi .du-an h4::before { background: var(--nong); }
   html.toi .dem-tt button:nth-child(1) { --c: var(--c-pink); } html.toi .dem-tt button:nth-child(2) { --c: var(--c-orange-hi); } html.toi .dem-tt button:nth-child(3) { --c: var(--c-green-hi); }
   html.toi .dem-tt button.on b, html.toi .dem-tt button.on span { color: var(--toi-chu); }
-  html.toi .tt-c { border-color: var(--c-pink); }
   .lo { color: var(--toi-chu); }
   html.toi .tiep { background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--m) 38%, transparent), transparent 60%), linear-gradient(135deg, #1b56a0, var(--c-blue) 55%, #0c2a52);
     box-shadow: 0 12px 28px rgba(19,66,124,.55), inset 0 0 0 1px rgba(123,151,220,.3); position: relative; overflow: visible; }
@@ -553,12 +548,13 @@ function docDem() { try { return JSON.parse(localStorage.getItem(KHOA_DEM) || 'n
 let dangCho = 0;            // số thao tác đang gửi ở nền — lúc này không để lần tải danh sách ghi đè trạng thái vừa đổi
 let lanTai = 0;
 const dangTai = on => $('tai').classList.toggle('on', !!on);
+// showAlert ném lỗi khi đang có popup khác → nuốt lỗi, để không trừ dangCho 2 lần (bảng ngừng làm mới)
+const bao = m => { try { tg.showAlert(m); } catch (e) {} };
 
 async function tai() {
   if (API_URL.indexOf('__') === 0) return thongBao('Bảng việc chưa được cấu hình địa chỉ máy chủ.');
   if (!tg || !tg.initData) return thongBao('Hãy mở Bảng việc từ nút trong group MEDIA OFFICIAL trên Telegram.');
   if (!data.viec.length) { const d = docDem(); if (d) nhan(d); }
-  thangDL.clear();                                    // lịch tháng: tải lại khi mở
   const so = ++lanTai;
   dangTai(true);
   try {
@@ -567,13 +563,14 @@ async function tai() {
     nhan(r); luuDem(r);
   } catch (e) {
     if (!data.viec.length) thongBao('Không kết nối được máy chủ. Đóng và mở lại Bảng việc để thử lại.');
-    else tg.showAlert('Chưa tải được bản mới, đang hiện danh sách lần trước.');
-  } finally { if (so === lanTai) dangTai(false); }
+    else bao('Chưa tải được bản mới, đang hiện danh sách lần trước.');
+  } finally { dangTai(false); }
 }
 
 function nhan(r) {
   if (!r.ok && !r.viec) return thongBao(r.msg || 'Lỗi.');
   data = r;
+  thangDL.clear();                                    // lịch tháng: bỏ bản đệm cũ mỗi khi có danh sách mới (việc đã Bỏ qua không hiện lại)
   const da = [...new Set(r.viec.map(v => v.duAn).filter(Boolean))].sort();
   dienSelect($('duan'), 'Mọi dự án', da);
   dienSelect($('nguoi'), 'Mọi người', (r.thanhVien || []).concat(r.hoTro || []));
@@ -916,7 +913,7 @@ const CHUC = {
   xong: [['quay', 'tim', 'ngau', 'cuoiLan', 'sinhNhat', 'luongVe'], 'Xong rồi! Quẩy thôi 🎉'], nhan: [['ngau', 'blep', 'chup', 'nhay', 'vayTay', 'idol'], 'Nhận rồi nha, chiến thôi 😼'],
   duan: [['hihi', 'nhay', 'yTuong'], 'Đã chuyển dự án ✨'], mo: [['tim', 'ngo', 'huh'], 'Mở lại rồi đó'], tra: [['khoc', 'coTrang'], 'Đã trả việc, team sẽ hỗ trợ 🥺'],
   giao: ['vuong', 'Sếp giao việc rồi nha 👑'], dl: [['ngau', 'cau'], 'Chốt hạn rồi, không lùi nữa 🔒'],
-  diadiem: [['nhay', 'yTuong', 'theMedia'], 'Đã lưu địa điểm 📍'], thamgia: [['ngau', 'vayTay', 'idol'], 'Đã tham gia, cùng chiến nào 🙌'], themvt: ['vuong', 'Đã thêm vai trò, team vào nhận nha 👑'], bo: [['ngu', 'off'], 'Đã bỏ việc'] };
+  diadiem: [['nhay', 'yTuong', 'theMedia'], 'Đã lưu địa điểm 📍'], thamgia: [['ngau', 'vayTay', 'idol'], 'Đã tham gia, cùng chiến nào 🙌'], bo: [['ngu', 'off'], 'Đã bỏ việc'] };
 // chạm vào mèo trên tiêu đề: đổi mèo + một câu ngẫu nhiên
 const CAU_MEO = ['meo meo 🐟', 'đừng chọc tui 😾', 'deadline dí rồi kìa 😿', 'ăn cá chưa?', 'chill thôi 🎧', 'tui là sếp 👑', 'nhận việc đi bạn ơi', 'đi chụp chưa 📸', 'ngủ xíu đã 💤', 'hôm nay xinh vậy 💅'];
 function doiMeoTieuDe() {
@@ -1282,7 +1279,7 @@ function chiTiet(v, giuNguyen) {
   // chốt deadline (người nhận, chưa chốt)
   const o = el('input', { type: 'date', min: data.homNay || '', value: v.dl || '', 'aria-label': 'Ngày hạn' });
   const datDL = () => {
-    if (!o.value) return tg.showAlert('Chọn ngày trên lịch trước.');
+    if (!o.value) return bao('Chọn ngày trên lịch trước.');
     const [y, m, d] = o.value.split('-');
     tg.showConfirm('Chốt hạn ' + d + '/' + m + '/' + y + '?\n\nSau khi chốt, hạn cố định, chỉ mở lại khi bạn trả việc.', ok => { if (ok) lam('dl', v, { ngay: o.value }); });
   };
@@ -1292,7 +1289,7 @@ function chiTiet(v, giuNguyen) {
     .concat(v.loai && /^trực/i.test(v.loai) ? (data.hoTro || []).map(n => el('option', { value: n }, n + ' (hỗ trợ)')) : []));
   chon.value = v.nguoi || '';
   const doiNguoi = () => {
-    if ((chon.value || '') === (v.nguoi || '')) return tg.showAlert('Chọn người khác với người đang nhận.');
+    if ((chon.value || '') === (v.nguoi || '')) return bao('Chọn người khác với người đang nhận.');
     tg.showConfirm(chon.value ? 'Giao việc này cho ' + chon.value + (v.nguoi ? ' (thay ' + v.nguoi + ')' : '') + '? Bot sẽ báo group.'
       : 'Gỡ ' + v.nguoi + ' khỏi việc này và mở cho cả team nhận?', ok => { if (ok) lam('giao', v, { nguoi: chon.value }); });
   };
@@ -1306,8 +1303,8 @@ function chiTiet(v, giuNguyen) {
   chonDA.addEventListener('change', () => { oTen.hidden = chonDA.value !== '__moi__'; if (!oTen.hidden) tenDA.focus(); });
   const doiDA = () => {
     const moi = (chonDA.value === '__moi__' ? tenDA.value : chonDA.value).replace(/\s+/g, ' ').trim();
-    if (!moi) return tg.showAlert('Chọn một dự án hoặc gõ tên dự án mới.');
-    if (moi === (v.duAn || '')) return tg.showAlert('Việc đang thuộc dự án này rồi.');
+    if (!moi) return bao('Chọn một dự án hoặc gõ tên dự án mới.');
+    if (moi === (v.duAn || '')) return bao('Việc đang thuộc dự án này rồi.');
     const ds = gop ? em : [v];
     tg.showConfirm('Chuyển ' + (ds.length > 1 ? 'cả ' + ds.length + ' vai trò cùng ca' : 'việc này') + ' sang dự án “' + moi + '”?',
       ok => { if (ok) lam('duan', v, { ids: ds.map(x => x.id), duAn: moi }); });
@@ -1325,8 +1322,8 @@ function chiTiet(v, giuNguyen) {
     list: 'goiYDia', enterkeyhint: 'done', value: v.diaDiem || '' });
   const luuDia = xoa => {
     const moi = xoa ? '' : oDia.value.replace(/\s+/g, ' ').trim();
-    if (!xoa && !moi) return tg.showAlert('Gõ địa điểm trước.');
-    if (moi === (v.diaDiem || '')) return tg.showAlert('Địa điểm không đổi.');
+    if (!xoa && !moi) return bao('Gõ địa điểm trước.');
+    if (moi === (v.diaDiem || '')) return bao('Địa điểm không đổi.');
     lam('diadiem', v, { ids: (gop ? em : [v]).map(x => x.id), diaDiem: moi });
   };
   const hopDia = el('div', { class: 'doi-da', hidden: '' }, el('datalist', { id: 'goiYDia' }, dsDia.map(n => el('option', { value: n }))),
@@ -1427,6 +1424,16 @@ const LAC_QUAN = {
   diadiem: e => ({ diaDiem: e.diaDiem }),
   dl: e => { const [y, m, d] = e.ngay.split('-'); return { deadline: d + '/' + m + '/' + y, dl: e.ngay, chotDl: data.toi + ' · ' + gioPhut() }; },
 };
+/** Gửi thao tác; bot đang bận (loi 'ban') → tự thử lại tối đa 3 lần, giữ nguyên màn hình. */
+async function guiThuLai(action, body) {
+  let r, lan = 0;
+  do {
+    if (lan) await new Promise(ok => setTimeout(ok, 2500 * lan));
+    r = await api(action, body);
+    if (r.loi === 'ban' && !lan) chucMung('tai', 'Bot đang bận, mèo thử lại giùm nha…', 'xam');
+  } while (r.loi === 'ban' && ++lan < 4);
+  return r;
+}
 async function lamNgay(action, v, extra) {
   const ids = (extra && extra.ids) || [v.id];                 // đổi dự án việc trực: cả ca cùng lúc
   const xs = data.viec.filter(y => ids.indexOf(y.id) >= 0);
@@ -1439,15 +1446,10 @@ async function lamNgay(action, v, extra) {
   rung('cham', 'medium');
   dangCho++; lanTai++;                                // huỷ lần tải danh sách đang dở (nếu có)
   try {
-    let r, lan = 0;                                   // bot đang bận (loi 'ban') → tự thử lại tối đa 3 lần, giữ nguyên màn hình
-    do {
-      if (lan) await new Promise(ok => setTimeout(ok, 2500 * lan));
-      r = await api(action, Object.assign({ id: v.id }, extra || {}));
-      if (r.loi === 'ban' && !lan) chucMung('tai', 'Bot đang bận, mèo thử lại giùm nha…', 'xam');
-    } while (r.loi === 'ban' && ++lan < 4);
+    const r = await guiThuLai(action, Object.assign({ id: v.id }, extra || {}));
     rung('bao', r.ok ? 'success' : 'error');
-    if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
-    else if (r.canh) tg.showAlert(r.msg);                // quản lý dồn người: sự kiện khác cùng giờ không còn ai
+    if (!r.ok) bao(r.msg || 'Không thực hiện được.');
+    else if (r.canh) bao(r.msg);                // quản lý dồn người: sự kiện khác cùng giờ không còn ai
     else if (CHUC[action]) chucMung(...CHUC[action]);
     dangCho--;
     if (r.viec && !dangCho) { if (khacDS(r)) nhan(r); else { xs.forEach(x => delete x.cho); ve(); } luuDem(r); }   // còn thao tác khác đang gửi → chờ kết quả cuối cùng
@@ -1457,7 +1459,8 @@ async function lamNgay(action, v, extra) {
     dangCho--;
     traLai(); ve();
     rung('bao', 'error');
-    tg.showAlert('Không kết nối được máy chủ. “' + v.hangMuc + '” chưa được cập nhật, hãy thử lại.');
+    bao('Mất kết nối khi lưu “' + v.hangMuc + '” — đang tải lại để kiểm tra đã lưu chưa.');
+    tai();
   }
 }
 
@@ -1476,33 +1479,29 @@ async function thamGia(v) {
   dangCho++; lanTai++;
   const bo = () => { data.viec = data.viec.filter(x => x !== tam); };
   try {
-    let r, lan = 0;
-    do {
-      if (lan) await new Promise(ok => setTimeout(ok, 2500 * lan));
-      r = await api('thamgia', { id: v.id });
-      if (r.loi === 'ban' && !lan) chucMung('tai', 'Bot đang bận, mèo thử lại giùm nha…', 'xam');
-    } while (r.loi === 'ban' && ++lan < 4);
+    const r = await guiThuLai('thamgia', { id: v.id });
     dangCho--;
     rung('bao', r.ok ? 'success' : 'error');
-    if (!r.ok || r.canh) tg.showAlert(r.msg || 'Không tham gia được.');
+    if (!r.ok || r.canh) bao(r.msg || 'Không tham gia được.');
     else chucMung(...CHUC.thamgia);
     if (r.viec && !dangCho) { nhan(r); luuDem(r); } else if (!r.ok) { bo(); ve(); }
   } catch (e) {
     dangCho--; bo(); ve(); rung('bao', 'error');
-    tg.showAlert('Không kết nối được máy chủ. Chưa tham gia được, hãy thử lại.');
+    bao('Mất kết nối khi tham gia — đang tải lại để kiểm tra.');
+    tai();
   }
 }
 
 async function lam(action, v, extra) {
-  if (LAC_QUAN[action]) return lamNgay(action, v, extra);
+  if (LAC_QUAN[action] && data.viec.some(y => y.id === v.id)) return lamNgay(action, v, extra);
   const panel = $('panel'); panel.style.opacity = .5;
   try {
     const r = await api(action, Object.assign({ id: v.id }, extra || {}));
     rung('bao', r.ok ? 'success' : 'error');
-    if (!r.ok) tg.showAlert(r.msg || 'Không thực hiện được.');
+    if (!r.ok) bao(r.msg || 'Không thực hiện được.');
     else if (CHUC[action]) chucMung(...CHUC[action]);
     if (r.viec) { lanTai++; nhan(r); luuDem(r); requestAnimationFrame(dong_); }   // máy chủ báo lỗi không kèm danh sách → giữ nguyên màn hình
-  } catch (e) { tg.showAlert('Không kết nối được máy chủ, thử lại.'); }
+  } catch (e) { bao('Không kết nối được máy chủ, thử lại.'); }
   panel.style.opacity = 1;
 }
 
