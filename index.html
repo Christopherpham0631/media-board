@@ -1341,7 +1341,10 @@ function chiTiet(v, giuNguyen) {
     tg.showConfirm('Bỏ “' + v.hangMuc + '”? Việc sẽ được đặt “Bỏ qua”, không ai phải nhận nữa.', ok => { if (ok) lam('bo', v); }) }, ic('bo', 17), gop ? 'Bỏ vai trò này' : 'Bỏ việc này') : null;
   // Tham gia: việc có giờ làm, đã có người, mình chưa ở trong ca → 1 chạm là vào (không hỏi lại), bot báo team 1 dòng
   const coToiTrongCa = em.some(x => x.nguoi === toi && x.trangThai !== ST.XONG);
-  const thamGiaDuoc = toi && v.trangThai === ST.DANG && !laNguoiNhan && !coToiTrongCa && (v.lichS || v.lichNgay) && !(v.lichS && v.lichE <= Date.now());
+  // việc trễ hạn: ai cũng vào hỗ trợ được, kể cả việc không có lịch làm (vd hậu kỳ)
+  const treHan = soNgay(v) !== null && soNgay(v) < 0;
+  const thamGiaDuoc = toi && v.trangThai === ST.DANG && !laNguoiNhan && !coToiTrongCa &&
+    (treHan || ((v.lichS || v.lichNgay) && !(v.lichS && v.lichE <= Date.now())));
   const roiCa = v.nguon === 'Tham gia';
   const traViec = () => tg.showConfirm(roiCa ? 'Rời ca “' + goc(v) + '”?' : 'Trả việc này? Bot sẽ báo cả team là bạn không làm được và cần người thay.', ok => { if (ok) lam('tra', v); });
   const ngay0 = v.lichS ? tenDai(v.lichS) : v.lichNgay ? tenDai(ngay(v.lichNgay).getTime()) : '';
@@ -1371,9 +1374,9 @@ function chiTiet(v, giuNguyen) {
       : v.trangThai === ST.MOI ? el('button', { class: 'chinh', on: () => lam('nhan', v) }, ic('cong', 20), tenNut)
       : v.trangThai === ST.DANG && laNguoiNhan ? [el('button', { class: 'chinh la', on: () => lam('xong', v) }, ic('xong', 20), 'Xong'), el('button', { class: 'phu do', on: traViec }, ic('tra', 17), roiCa ? 'Rời ca' : 'Trả việc')]
       : v.trangThai === ST.XONG && laNguoiNhan ? el('button', { class: 'phu', on: () => lam('mo', v) }, ic('mo', 17), 'Mở lại')
-      : thamGiaDuoc ? [el('button', { class: 'chinh', on: () => thamGia(v) }, ic('cong', 20), 'Tham gia ca này'),
+      : thamGiaDuoc ? [el('button', { class: 'chinh', on: () => thamGia(v) }, ic('cong', 20), treHan ? 'Vào hỗ trợ việc trễ hạn' : 'Tham gia ca này'),
           el('div', { class: 'ghi' }, (em.filter(x => x.nguoi && x.trangThai !== ST.XONG).map(x => x.nguoi).filter((x, k, a) => a.indexOf(x) === k).join(', ') || v.nguoi) +
-            ' đang làm. Cần thêm người thì bấm Tham gia, bot sẽ báo team.')]
+            (treHan ? ' đang làm, đã trễ hạn. Bấm để vào hỗ trợ, bot sẽ báo team.' : ' đang làm. Cần thêm người thì bấm Tham gia, bot sẽ báo team.'))]
       : el('div', { class: 'ghi' }, 'Chỉ ' + (v.nguoi || 'người nhận') + ' đổi được trạng thái việc này.'),
     quanLyCa
   ].flat().filter(c => c != null));     // trải mảng + lọc null: replaceChildren in null thành chữ "null"
