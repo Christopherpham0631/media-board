@@ -1365,8 +1365,9 @@ function chiTiet(v, giuNguyen) {
   };
   const hopDA = el('div', { class: 'doi-da', hidden: '' }, el('div', { class: 'dat' }, chonDA), oTen,
     el('button', { class: 'chinh', on: doiDA }, ic('thuMuc'), 'Chuyển dự án'));
+  const khoaSua = v.cho || v.trangThai === ST.XONG;         // việc đã Xong: không đổi dự án / địa điểm (máy chủ cũng chặn)
   const dongDA = el('div', { class: 'hda' }, el('dt', {}, 'Dự án'), el('dd', {}, v.duAn || el('span', { class: 'nhe' }, 'Chưa có'),
-    v.cho ? null : el('button', { class: 'nut-doi', 'aria-expanded': 'false', on: e => {
+    khoaSua ? null : el('button', { class: 'nut-doi', 'aria-expanded': 'false', on: e => {
       hopDA.hidden = !hopDA.hidden; e.currentTarget.setAttribute('aria-expanded', String(!hopDA.hidden)); rung('chon');
       if (!hopDA.hidden) hopDA.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     } }, ic('but', 14), 'Đổi')));
@@ -1386,8 +1387,8 @@ function chiTiet(v, giuNguyen) {
   const moHop = (hop) => e => { hop.hidden = !hop.hidden; e.currentTarget.setAttribute('aria-expanded', String(!hop.hidden)); rung('chon');
     if (!hop.hidden) hop.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   const dongDia = el('div', { class: 'hda' }, el('dt', {}, 'Địa điểm'), el('dd', {}, v.diaDiem || el('span', { class: 'nhe' }, 'Chưa có'),
-    v.cho ? null : el('button', { class: 'nut-doi', 'aria-expanded': 'false', on: moHop(hopDia) }, ic('pin', 14), v.diaDiem ? 'Đổi' : 'Thêm')));
-  // bỏ việc chưa ai nhận (chỉ quản lý)
+    khoaSua ? null : el('button', { class: 'nut-doi', 'aria-expanded': 'false', on: moHop(hopDia) }, ic('pin', 14), v.diaDiem ? 'Đổi' : 'Thêm')));
+  // ẩn việc ở mọi trạng thái (chỉ quản lý, spec 003)
   const quanLyCa = data.quanLy && !v.cho ? el('button', { class: 'phu do', on: () => hoiBo(v) }, ic('bo', 17), gop ? 'Bỏ vai trò này' : 'Bỏ việc này') : null;
   // Tham gia: việc có giờ làm, đã có người, mình chưa ở trong ca → 1 chạm là vào (không hỏi lại), bot báo team 1 dòng
   const coToiTrongCa = em.some(x => x.nguoi === toi && x.trangThai !== ST.XONG);
