@@ -380,6 +380,15 @@
   .tq-tre .da { font-size: 13px; }
   .tq-tre .phai { text-align: right; font-size: 13px; color: var(--tally); font-weight: 600; white-space: nowrap; }
   .tq-tre .phai .ng { justify-content: flex-end; color: var(--tx); font-weight: 500; margin-bottom: 3px; }
+  .tq-tre.dang { box-shadow: inset 4px 0 0 var(--vang); } .tq-tre.xg { box-shadow: inset 4px 0 0 var(--xong); }
+  .tq-tre.dang .phai, .tq-tre.xg .phai { color: var(--hint); font-weight: 500; }
+  /* vuốt trái → phải trên dòng việc ở Tổng quan: khay nút nằm dưới thẻ, thẻ trượt sang phải để lộ khay */
+  .vuot { position: relative; margin: 6px 12px 0; border-radius: 14px; overflow: hidden; }
+  .vuot > .tq-tre { margin: 0; width: 100%; position: relative; touch-action: pan-y; transition: transform .22s ease; }
+  .vuot.keo > .tq-tre { transition: none; }
+  .khay { position: absolute; inset: 0 auto 0 0; display: flex; }
+  .khay button { width: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; font-weight: 600; color: #fff; }
+  .khay .v-xong { background: var(--xong); } .khay .v-mo { background: var(--vang); } .khay .v-bo { background: var(--tally); }
 
   /* Lịch tháng (kiểu Google Calendar) */
   .th-dau { display: flex; align-items: center; gap: 4px; padding: 12px 10px 4px 16px; }
@@ -1037,6 +1046,43 @@ function dongLich(m, now) {
 }
 
 /** Tổng quan (mở sẵn từ tin sáng / /bang): con số, thiếu người, việc trễ, dự án đang chạy, từng người đang làm gì. */
+/** Quyền đổi trạng thái: người nhận, hoặc quản lý với việc của nhân sự hỗ trợ (spec 003; máy chủ kiểm lại). */
+const duocDoi = v => !!v.nguoi && (v.nguoi === data.toi || (!!data.quanLy && (data.hoTro || []).indexOf(v.nguoi) >= 0));
+const hoiBo = v => tg.showConfirm('Xoá “' + v.hangMuc + '” khỏi danh sách? Việc vẫn còn trong Sheet (trạng thái Bỏ qua).', ok => { if (ok) lam('bo', v); });
+let _moVuot = null;                                   // chỉ 1 dòng mở khay cùng lúc
+function vuot(the, v) {
+  const nut = v.cho ? [] : [
+    v.trangThai === ST.DANG && duocDoi(v) ? el('button', { class: 'v-xong', on: () => lam('xong', v) }, ic('xong', 18), 'Xong') : null,
+    v.trangThai === ST.XONG && duocDoi(v) ? el('button', { class: 'v-mo', on: () => lam('mo', v) }, ic('mo', 18), 'Đang làm') : null,
+    data.quanLy ? el('button', { class: 'v-bo', on: () => hoiBo(v) }, ic('bo', 18), 'Xoá') : null].filter(Boolean);
+  if (!nut.length) return the;
+  const W = nut.length * 74, khung = el('div', { class: 'vuot' }, el('div', { class: 'khay' }, nut), the);
+  let x0 = 0, y0 = 0, huong = null, lech = 0, mo = false, vuaKeo = false;
+  const dat = x => { lech = x; the.style.transform = x ? 'translateX(' + x + 'px)' : ''; };
+  const dong = () => { mo = false; dat(0); if (_moVuot === dong) _moVuot = null; };
+  the.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; huong = null; vuaKeo = false; }, { passive: true });
+  the.addEventListener('touchmove', e => {
+    const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (!huong && Math.abs(dx) + Math.abs(dy) > 8) huong = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (huong !== 'x') return;
+    khung.classList.add('keo');
+    dat(Math.max(0, Math.min(W, (mo ? W : 0) + dx)));
+  }, { passive: true });
+  const tha = () => {
+    khung.classList.remove('keo');
+    if (huong !== 'x') return;
+    vuaKeo = true;                                    // nuốt cú click ngay sau khi kéo
+    if (lech > W / 2) { if (_moVuot && _moVuot !== dong) _moVuot(); mo = true; dat(W); _moVuot = dong; rung('chon'); } else dong();
+  };
+  the.addEventListener('touchend', tha);
+  the.addEventListener('touchcancel', tha);        // iOS huỷ cử chỉ → không để dòng lệch nửa chừng
+  khung.addEventListener('click', e => {              // bắt ở khung (pha capture) → chạy trước click của thẻ: đang mở khay / vừa kéo thì không mở chi tiết
+    if (!the.contains(e.target) || !(vuaKeo || mo)) return;
+    e.stopPropagation(); vuaKeo = false; if (mo) dong();
+  }, true);
+  return khung;
+}
+
 function veTong(ds) {
   if (!ds.length) return rong('Chưa có việc nào.');
   const now = Date.now(), tre = v => { const d = soNgay(v); return v.trangThai !== ST.XONG && d !== null && d < 0; };
@@ -1055,6 +1101,11 @@ function veTong(ds) {
     return { ten, vs, m, tre: m.filter(tre).length, sap: sap(m), han: m.map(v => v.dl).filter(Boolean).sort()[0] || '9999' };
   }).filter(x => x.m.length).sort((a, b) => b.tre - a.tre || (a.han < b.han ? -1 : a.han > b.han ? 1 : 0));
   const loc1 = (id, gt, k, t) => () => { $(id).value = gt; den(k, t)(); };
+  const dongViec = (v, lop, chu) => vuot(el('button', { class: 'tq-tre' + lop + (v.cho ? ' cho' : ''), on: () => chiTiet(v) },
+    el('div', {}, el('h3', {}, v.hangMuc), v.duAn ? el('div', { class: 'da' }, v.duAn) : null),
+    el('div', { class: 'phai' }, v.nguoi ? nguoiNhan(v.nguoi) : el('div', { class: 'nhe' }, 'chưa ai nhận'), chu)), v);
+  const dangLam = dang.filter(v => !tre(v)).sort(theoDL);
+  const xongGan = ds.filter(v => v.trangThai === ST.XONG).sort((a, b) => dmy(b.ngayXong).localeCompare(dmy(a.ngayXong)));
   const theDA = x => {
     const xong = x.vs.length - x.m.length, ch = x.m.filter(v => v.trangThai === ST.MOI).length;
     const ng = [...new Set(x.m.filter(v => v.trangThai === ST.DANG && v.nguoi).map(v => v.nguoi))];
@@ -1080,10 +1131,13 @@ function veTong(ds) {
       el('button', { class: 's4', on: den('gio') }, el('b', {}, homNay.length), el('span', {}, 'Lịch hôm nay'))),
     canh.length ? el('button', { class: 'tq-canh', on: den('gio') }, el('b', {}, '⚠️ Thiếu người (' + canh.length + ')'), canh.slice(0, 4).map(c => el('div', {}, c))) : null,
     dsTre.length ? [el('div', { class: 'nhom do' }, meoDong('treHan', 34), 'Trễ hạn', el('small', {}, dsTre.length + ' việc')),
-      dsTre.slice(0, 8).map(v => el('button', { class: 'tq-tre', on: () => chiTiet(v) },
-        el('div', {}, el('h3', {}, v.hangMuc), v.duAn ? el('div', { class: 'da' }, v.duAn) : null),
-        el('div', { class: 'phai' }, v.nguoi ? nguoiNhan(v.nguoi) : el('div', { class: 'nhe' }, 'chưa ai nhận'), 'trễ ' + (-soNgay(v)) + ' ngày'))),
+      dsTre.slice(0, 8).map(v => dongViec(v, '', 'trễ ' + (-soNgay(v)) + ' ngày')),
       dsTre.length > 8 ? el('button', { class: 'cuoi', on: den('lich') }, el('b', {}, '+' + (dsTre.length - 8) + ' việc trễ'), ' — xem ở Theo hạn') : null] : null,
+    dangLam.length ? [el('div', { class: 'nhom' }, '💪 Đang làm', el('small', {}, dangLam.length + ' việc')),
+      dangLam.slice(0, 8).map(v => dongViec(v, ' dang', v.dl ? 'hạn ' + ddmmIso(v.dl) : '')),
+      dangLam.length > 8 ? el('button', { class: 'cuoi', on: den('bang', ST.DANG) }, el('b', {}, '+' + (dangLam.length - 8) + ' việc'), ' — xem ở Bảng') : null] : null,
+    xongGan.length ? [el('div', { class: 'nhom' }, '✅ Xong gần đây', el('small', {}, xongGan.length + ' việc')),
+      xongGan.slice(0, 5).map(v => dongViec(v, ' xg', v.ngayXong ? 'xong ' + v.ngayXong : 'đã xong'))] : null,
     duAn.length ? [el('div', { class: 'nhom' }, '🎬 Dự án đang chạy', el('small', {}, duAn.length + ' dự án')), duAn.map(theDA)] : null,
     (data.thanhVien || []).length ? [el('div', { class: 'nhom' }, '👥 Cả team', el('small', {}, 'ai đang làm gì')), data.thanhVien.map(theNguoi)] : null);
 }
@@ -1334,8 +1388,7 @@ function chiTiet(v, giuNguyen) {
   const dongDia = el('div', { class: 'hda' }, el('dt', {}, 'Địa điểm'), el('dd', {}, v.diaDiem || el('span', { class: 'nhe' }, 'Chưa có'),
     v.cho ? null : el('button', { class: 'nut-doi', 'aria-expanded': 'false', on: moHop(hopDia) }, ic('pin', 14), v.diaDiem ? 'Đổi' : 'Thêm')));
   // bỏ việc chưa ai nhận (chỉ quản lý)
-  const quanLyCa = data.quanLy && v.trangThai === ST.MOI && !v.cho ? el('button', { class: 'phu do', on: () =>
-    tg.showConfirm('Bỏ “' + v.hangMuc + '”? Việc sẽ được đặt “Bỏ qua”, không ai phải nhận nữa.', ok => { if (ok) lam('bo', v); }) }, ic('bo', 17), gop ? 'Bỏ vai trò này' : 'Bỏ việc này') : null;
+  const quanLyCa = data.quanLy && !v.cho ? el('button', { class: 'phu do', on: () => hoiBo(v) }, ic('bo', 17), gop ? 'Bỏ vai trò này' : 'Bỏ việc này') : null;
   // Tham gia: việc có giờ làm, đã có người, mình chưa ở trong ca → 1 chạm là vào (không hỏi lại), bot báo team 1 dòng
   const coToiTrongCa = em.some(x => x.nguoi === toi && x.trangThai !== ST.XONG);
   // việc trễ hạn: ai cũng vào hỗ trợ được, kể cả việc không có lịch làm (vd hậu kỳ)
@@ -1369,8 +1422,9 @@ function chiTiet(v, giuNguyen) {
     data.quanLy && v.trangThai !== ST.XONG ? el('div', { class: 'dat' }, chon, el('button', { on: doiNguoi }, ic('giao', 16), 'Giao')) : null,
     v.cho ? el('div', { class: 'ghi' }, 'Đang lưu lên máy chủ…')
       : v.trangThai === ST.MOI ? el('button', { class: 'chinh', on: () => lam('nhan', v) }, ic('cong', 20), tenNut)
-      : v.trangThai === ST.DANG && laNguoiNhan ? [el('button', { class: 'chinh la', on: () => lam('xong', v) }, ic('xong', 20), 'Xong'), el('button', { class: 'phu do', on: traViec }, ic('tra', 17), roiCa ? 'Rời ca' : 'Trả việc')]
-      : v.trangThai === ST.XONG && laNguoiNhan ? el('button', { class: 'phu', on: () => lam('mo', v) }, ic('mo', 17), 'Mở lại')
+      : v.trangThai === ST.DANG && duocDoi(v) ? [el('button', { class: 'chinh la', on: () => lam('xong', v) }, ic('xong', 20), 'Xong'), laNguoiNhan ? el('button', { class: 'phu do', on: traViec }, ic('tra', 17), roiCa ? 'Rời ca' : 'Trả việc')
+          : thamGiaDuoc ? el('button', { class: 'phu', on: () => thamGia(v) }, ic('cong', 17), treHan ? 'Vào hỗ trợ việc trễ hạn' : 'Tham gia ca này') : null]
+      : v.trangThai === ST.XONG && duocDoi(v) ? el('button', { class: 'phu', on: () => lam('mo', v) }, ic('mo', 17), 'Mở lại')
       : thamGiaDuoc ? [el('button', { class: 'chinh', on: () => thamGia(v) }, ic('cong', 20), treHan ? 'Vào hỗ trợ việc trễ hạn' : 'Tham gia ca này'),
           el('div', { class: 'ghi' }, (em.filter(x => x.nguoi && x.trangThai !== ST.XONG).map(x => x.nguoi).filter((x, k, a) => a.indexOf(x) === k).join(', ') || v.nguoi) +
             (treHan ? ' đang làm, đã trễ hạn. Bấm để vào hỗ trợ, bot sẽ báo team.' : ' đang làm. Cần thêm người thì bấm Tham gia, bot sẽ báo team.'))]
@@ -1417,6 +1471,7 @@ const LAC_QUAN = {
   nhan: () => ({ trangThai: ST.DANG, nguoi: data.toi, ngayNhan: homNayDdMm() }),
   xong: () => ({ trangThai: ST.XONG, ngayXong: homNayDdMm() }),
   mo: () => ({ trangThai: ST.DANG, ngayXong: '' }),
+  bo: () => ({ trangThai: 'Bỏ qua' }),
   tra: (e, v) => v && v.nguon === 'Tham gia' ? { trangThai: 'Bỏ qua' } : { trangThai: ST.MOI, nguoi: '', ngayNhan: '', chotDl: '' },
   giao: e => e.nguoi ? { trangThai: ST.DANG, nguoi: e.nguoi, ngayNhan: homNayDdMm(), chotDl: '' }
                      : { trangThai: ST.MOI, nguoi: '', ngayNhan: '', chotDl: '' },
